@@ -35,6 +35,8 @@ Reference via the Material3 theme — add to `Color.kt` and wire into `ShovelsUp
 
 ### Web
 
+The web app takes its tokens and the reusable component rules (cards, status indicators, chips, toggles, pagination) from the design system's `shovelsup.css`, vendored in `apps/web/static/css/design-system/` at the commit in `REV` (`apps/web/scripts/sync-design-system.sh` updates it). `base.html` loads it before `main.css` and sets `data-brand="shovelsup"` on `<html>`. `main.css` keeps layout and page rules only; change a token or a component there in the design system, not here.
+
 Defined as CSS custom properties in `static/css/main.css`:
 
 ```css
