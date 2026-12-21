@@ -35,7 +35,7 @@ Reference via the Material3 theme — add to `Color.kt` and wire into `ShovelsUp
 
 ### Web
 
-The web app takes its tokens, the reusable component rules (cards, status indicators, chips, toggles, pagination), the shared site header, the loader and its typefaces from a release of the [design system](https://github.com/landovskis/design-system/releases), vendored in `apps/web/static/css/design-system/` at the tag in `REV` (`apps/web/scripts/sync-design-system.sh <tag>` updates it). `base.html` loads `fonts/shovelsup.css`, `forge.css`, `shovelsup.css`, then `main.css`, and sets `data-brand="shovelsup"` and `data-theme="light"` on `<html>` (the web app has no dark theme). `main.css` keeps layout and page rules only; change a token or a shared component there in the design system, not here.
+The web app takes its tokens, the reusable component rules (cards, status indicators, chips, toggles, pagination), the shared site header, buttons (`.btn`), form fields, notices, empty states, the confirm question, the loader and its typefaces from a release of the [design system](https://github.com/landovskis/design-system/releases), vendored in `apps/web/static/css/design-system/` at the tag in `REV` (`apps/web/scripts/sync-design-system.sh <tag>` updates it). `base.html` loads `fonts/shovelsup.css`, `forge.css`, `shovelsup.css`, then `main.css`, and sets `data-brand="shovelsup"` and `data-theme="light"` on `<html>` (the web app has no dark theme). `main.css` keeps layout and page rules only; change a token or a shared component there in the design system, not here.
 
 The web accent is burnt orange `#AF4B04`, dark enough for text (WCAG AA) on the paper and on white, with white text (`--accent-ink`) on accent fills. iOS, Android and the logo keep `#E84E0F`.
 

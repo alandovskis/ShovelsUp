@@ -158,14 +158,17 @@
 
         <div id="project-timeline" aria-live="polite" aria-busy="{{ timeline_loading | default(false) }}">
             {% if timeline_error | default(false) %}
-            <div class="timeline-error" role="alert">
-                <p>{{ timeline_error_message | default("We couldn’t load this project’s timeline.", true) }}</p>
-                <button
-                    type="button"
-                    hx-get="{{ timeline_retry_url | default(timeline_url | default('', true), true) }}"
-                    hx-target="#project-timeline"
-                    hx-swap="innerHTML"
-                >{{ retry_label | default("Retry timeline", true) }}</button>
+            <div class="notice notice--error" role="alert">
+                <div class="notice__body">{{ timeline_error_message | default("We couldn’t load this project’s timeline.", true) }}</div>
+                <div class="notice__actions">
+                    <button
+                        type="button"
+                        class="btn btn--secondary"
+                        hx-get="{{ timeline_retry_url | default(timeline_url | default('', true), true) }}"
+                        hx-target="#project-timeline"
+                        hx-swap="innerHTML"
+                    >{{ retry_label | default("Retry timeline", true) }}</button>
+                </div>
             </div>
             {% elif timeline_loading | default(false) %}
             {% with loader_label = timeline_loading_label | default("Loading timeline…", true) %}{% include "loader.html" %}{% endwith %}
@@ -179,7 +182,7 @@
                 {% endfor %}
             </ol>
             {% else %}
-            <p class="timeline-empty">{{ timeline_empty_message | default("No timeline events have been recorded for this project yet.", true) }}</p>
+            <div class="empty-state"><p>{{ timeline_empty_message | default("No timeline events have been recorded for this project yet.", true) }}</p></div>
             {% endif %}
         </div>
     </section>

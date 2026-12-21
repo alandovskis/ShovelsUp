@@ -443,7 +443,7 @@ async fn imp_req_006_04_project_detail_page_renders_empty_state(pool: PgPool) {
         .to_bytes();
     let html = String::from_utf8(body.to_vec()).unwrap();
     assert!(html.contains("No timeline events have been recorded for this project yet."));
-    assert!(!html.contains("timeline-error"));
+    assert!(!html.contains("notice--error"));
 }
 
 /// IMP-REQ-006-04/-08: a project with events renders them in the loaded state.

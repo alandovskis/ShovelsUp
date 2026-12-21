@@ -327,4 +327,12 @@ async fn get_review_queue_page_renders_open_candidate(pool: PgPool) {
     assert!(html.contains(&candidate_id.to_string()));
     assert!(html.contains("data-action=\"confirm\""));
     assert!(html.contains("role=\"alert\""));
+    // Rejecting asks first: the button opens a question, which starts hidden and offers the safe answer first.
+    assert!(html.contains("data-ask=\"reject\""));
+    let question = html.split("<div class=\"confirm\"").nth(1).unwrap();
+    assert!(question.split('>').next().unwrap().ends_with(" hidden"));
+    assert!(
+        question.find("data-answer=\"no\"").unwrap()
+            < question.find("data-action=\"reject\"").unwrap()
+    );
 }
