@@ -59,6 +59,7 @@ pub async fn index(
             decision_value: "Avis favorable",
             coverage_label: "19 arrondissements suivis",
             nav_projects: "Projets",
+            nav_label: "Principale",
         },
         _ => HomeCopy {
             eyebrow: "Montreal construction, out in the open",
@@ -82,6 +83,7 @@ pub async fn index(
             decision_value: "Favourable notice",
             coverage_label: "Tracking 19 boroughs",
             nav_projects: "Projects",
+            nav_label: "Main",
         },
     };
 
@@ -115,6 +117,7 @@ pub async fn index(
             decision_value => copy.decision_value,
             coverage_label => copy.coverage_label,
             nav_projects => copy.nav_projects,
+            nav_label => copy.nav_label,
         })
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
@@ -143,4 +146,5 @@ struct HomeCopy {
     decision_value: &'static str,
     coverage_label: &'static str,
     nav_projects: &'static str,
+    nav_label: &'static str,
 }

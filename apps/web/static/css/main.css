@@ -21,6 +21,10 @@ button, input {
     font: inherit;
 }
 
+h1, h2, h3 {
+    font-family: var(--font-display);
+}
+
 .site-main {
     max-width: 1200px;
     margin: 0 auto;
@@ -31,65 +35,30 @@ button, input {
     overflow: hidden;
 }
 
-/* Header component */
+/* Header: drawn by the design system (forge.css .site-header and the brand's header tokens). Only its place in the
+   page and the logo's size are set here. --header-space is the bar plus its margins, which the hero subtracts. */
+:root {
+    --header-space: 78px;
+}
+
 shovels-header {
     display: block;
     position: relative;
     z-index: 20;
-    border-bottom: 1px solid var(--color-line);
-    background: var(--color-bg);
+    min-height: var(--header-space);
 }
 
-.site-header {
-    width: min(100% - 3rem, 1320px);
-    height: 82px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.site-brand {
-    display: flex;
-    align-items: center;
-    text-decoration: none;
-}
-
-.site-brand img {
+.brand img {
     display: block;
     width: auto;
     height: 34px;
 }
 
-.site-nav {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-}
-
-.site-nav a {
-    color: var(--color-text);
-    text-decoration: none;
-    font-size: 0.87rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    padding: 0.55rem 0.9rem;
-    border-radius: 999px;
-    transition: color 160ms ease, background 160ms ease;
-}
-
-.site-nav a:hover,
-.site-nav a:focus-visible {
-    color: var(--color-primary);
-    background: var(--color-surface);
-    outline: none;
-}
-
 /* Home */
 .hero {
     position: relative;
-    min-height: calc(100vh - 82px);
-    min-height: calc(100svh - 82px);
+    min-height: calc(100vh - var(--header-space));
+    min-height: calc(100svh - var(--header-space));
     display: flex;
     flex-direction: column;
     background:
@@ -227,7 +196,7 @@ shovels-header {
     display: flex;
     align-items: center;
     gap: 1rem;
-    color: var(--color-surface);
+    color: var(--accent-ink);
     background: var(--color-primary);
     border: 0;
     font-weight: 760;
@@ -416,7 +385,7 @@ shovels-header {
     flex: 0 0 auto;
     height: 46px;
     padding: 0 1.5rem;
-    color: var(--color-surface);
+    color: var(--accent-ink);
     background: var(--color-primary);
     border: 0;
     border-radius: var(--radius);
@@ -452,6 +421,43 @@ shovels-header {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+}
+
+/* The design system's loader, shown while htmx fetches results (htmx puts .htmx-request on the hx-indicator element).
+   It waits 200ms so a fast answer does not flash it, and it lies over the old results so nothing moves. */
+.search-results-region {
+    position: relative;
+}
+
+.search-loading {
+    position: absolute;
+    z-index: 2;
+    top: 1rem;
+    left: 50%;
+    padding: 1rem 1.5rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    transform: translateX(-50%);
+    visibility: hidden;
+}
+
+.search-loading.htmx-request {
+    visibility: visible;
+    transition: visibility 0s 200ms;
+}
+
+.search-loading.htmx-request + #search-results {
+    opacity: 0.4;
+    transition: opacity 0s 200ms;
+}
+
+.search-loading-more {
+    display: none;
+}
+
+.search-loading-more.htmx-request {
+    display: block;
 }
 
 /* Project detail: description, confidence, source-document fields
@@ -603,11 +609,7 @@ shovels-header {
 }
 
 @media (max-width: 640px) {
-    .site-header { width: min(100% - 2rem, 1320px); height: 70px; }
-    .site-brand img { height: 29px; }
-    .site-nav { gap: 0; }
-    .site-nav a { padding: 0.45rem 0.5rem; font-size: 0.76rem; }
-    .hero { min-height: calc(100svh - 70px); }
+    .brand img { height: 29px; }
     .hero::before { width: 4px; }
     .hero-grid { width: min(100% - 2rem, 1320px); padding-top: 3.5rem; }
     .hero-copy::before { display: none; }
@@ -645,15 +647,6 @@ shovels-header {
         cursor: pointer;
     }
 
-    /* IMP-REQ-011-17 (axe-core pass): text set to `--color-primary` on a
-       white surface fails WCAG AA contrast (3.79:1, needs 4.5:1) at this
-       weight/size — a pre-existing gap in several OTHER hover states across
-       this stylesheet (`.search-pagination-prev:hover`, `#lang-toggle-link:hover`,
-       `#source-document-link:hover`), out of REQ-011's surgical scope to
-       remediate app-wide (it's a DESIGN.md token-level decision). This
-       NEW element avoids introducing the same failure: the hover/focus
-       affordance is border + outline only, text stays `--color-text`
-       (already AA-compliant on `--color-surface`). */
     .filter-sheet-trigger:hover,
     .filter-sheet-trigger:focus-visible {
         border-color: var(--color-primary);

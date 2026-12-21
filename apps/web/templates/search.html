@@ -84,16 +84,16 @@
 
     {% if category_chips %}
     <div class="category-chip-row" role="group" aria-label="{{ category_filter_label | default('Filter by category', true) }}">
-        <a href="{{ category_all_href }}" class="category-chip{% if not selected_category %} category-chip-selected{% endif %}"{% if not selected_category %} aria-current="true"{% endif %} hx-get="{{ category_all_href }}" hx-target="#search-results" hx-swap="innerHTML" hx-push-url="true">{{ category_all_option | default("All categories", true) }}</a>
+        <a href="{{ category_all_href }}" class="category-chip{% if not selected_category %} category-chip-selected{% endif %}"{% if not selected_category %} aria-current="true"{% endif %} hx-get="{{ category_all_href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ category_all_option | default("All categories", true) }}</a>
         {% for chip in category_chips %}
-        <a href="{{ chip.href }}" class="category-chip{% if chip.selected %} category-chip-selected{% endif %}"{% if chip.selected %} aria-current="true"{% endif %} hx-get="{{ chip.href }}" hx-target="#search-results" hx-swap="innerHTML" hx-push-url="true">{{ chip.label }}</a>
+        <a href="{{ chip.href }}" class="category-chip{% if chip.selected %} category-chip-selected{% endif %}"{% if chip.selected %} aria-current="true"{% endif %} hx-get="{{ chip.href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ chip.label }}</a>
         {% endfor %}
     </div>
     {% endif %}
 
     <div class="sort-toggle-row" role="group" aria-label="{{ sort_filter_label | default('Sort results', true) }}">
-        <a href="{{ sort_relevance_href }}" class="sort-toggle{% if active_sort != 'date' %} sort-toggle-selected{% endif %}"{% if active_sort != 'date' %} aria-current="true"{% endif %} hx-get="{{ sort_relevance_href }}" hx-target="#search-results" hx-swap="innerHTML" hx-push-url="true">{{ sort_relevance_label | default("Relevance", true) }}</a>
-        <a href="{{ sort_date_href }}" class="sort-toggle{% if active_sort == 'date' %} sort-toggle-selected{% endif %}"{% if active_sort == 'date' %} aria-current="true"{% endif %} hx-get="{{ sort_date_href }}" hx-target="#search-results" hx-swap="innerHTML" hx-push-url="true">{{ sort_date_label | default("Meeting date", true) }}</a>
+        <a href="{{ sort_relevance_href }}" class="sort-toggle{% if active_sort != 'date' %} sort-toggle-selected{% endif %}"{% if active_sort != 'date' %} aria-current="true"{% endif %} hx-get="{{ sort_relevance_href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ sort_relevance_label | default("Relevance", true) }}</a>
+        <a href="{{ sort_date_href }}" class="sort-toggle{% if active_sort == 'date' %} sort-toggle-selected{% endif %}"{% if active_sort == 'date' %} aria-current="true"{% endif %} hx-get="{{ sort_date_href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ sort_date_label | default("Meeting date", true) }}</a>
     </div>
 
     {% if date_filter_chip_label %}
@@ -103,8 +103,13 @@
     </p>
     {% endif %}
 
-    <div id="search-results" aria-live="polite">
-        {% include "results_fragment.html" %}
+    <div class="search-results-region">
+        <div id="search-loading" class="search-loading">
+            {% with loader_label = loading_label | default("Loading…", true) %}{% include "loader.html" %}{% endwith %}
+        </div>
+        <div id="search-results" aria-live="polite">
+            {% include "results_fragment.html" %}
+        </div>
     </div>
 </section>
 <script type="module" src="/static/js/filter-sheet.js"></script>
