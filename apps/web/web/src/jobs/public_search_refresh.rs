@@ -131,6 +131,14 @@ mod tests {
     use super::*;
     use uuid::Uuid;
 
+    /// `Utc::now()` truncated to microseconds — Postgres `timestamptz` stores
+    /// microseconds, so a nanosecond-precision value (Linux's clock) would
+    /// not round-trip equal through the database.
+    fn now_micros() -> chrono::DateTime<chrono::Utc> {
+        use chrono::SubsecRound;
+        chrono::Utc::now().trunc_subsecs(6)
+    }
+
     async fn seed_project_with_mention(
         pool: &PgPool,
         civic_address_normalized: &str,
@@ -400,7 +408,7 @@ mod tests {
         )
         .await;
 
-        let event_date = chrono::Utc::now() - chrono::Duration::days(3);
+        let event_date = now_micros() - chrono::Duration::days(3);
         sqlx::query!(
             "INSERT INTO project_timeline_events (project_id, project_mention_id, event_date) VALUES ($1, $2, $3)",
             project_id,
@@ -422,7 +430,8 @@ mod tests {
         .unwrap();
 
         assert_eq!(
-            latest_meeting_date, Some(event_date),
+            latest_meeting_date,
+            Some(event_date),
             "latest_meeting_date must mirror the project's single timeline event's event_date"
         );
     }
@@ -439,9 +448,9 @@ mod tests {
         )
         .await;
 
-        let earlier = chrono::Utc::now() - chrono::Duration::days(30);
-        let latest = chrono::Utc::now() - chrono::Duration::days(1);
-        let middle = chrono::Utc::now() - chrono::Duration::days(10);
+        let earlier = now_micros() - chrono::Duration::days(30);
+        let latest = now_micros() - chrono::Duration::days(1);
+        let middle = now_micros() - chrono::Duration::days(10);
 
         for event_date in [earlier, latest, middle] {
             sqlx::query!(
@@ -515,7 +524,7 @@ mod tests {
         )
         .await;
 
-        let first_event_date = chrono::Utc::now() - chrono::Duration::days(20);
+        let first_event_date = now_micros() - chrono::Duration::days(20);
         sqlx::query!(
             "INSERT INTO project_timeline_events (project_id, project_mention_id, event_date) VALUES ($1, $2, $3)",
             project_id,
@@ -537,7 +546,7 @@ mod tests {
         .unwrap();
         assert_eq!(after_first_refresh, Some(first_event_date));
 
-        let later_event_date = chrono::Utc::now() - chrono::Duration::days(2);
+        let later_event_date = now_micros() - chrono::Duration::days(2);
         sqlx::query!(
             "INSERT INTO project_timeline_events (project_id, project_mention_id, event_date) VALUES ($1, $2, $3)",
             project_id,

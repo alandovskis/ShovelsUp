@@ -108,10 +108,7 @@ mod tests {
 
     #[test]
     fn resolve_ui_locale_explicit_param_wins_over_cookie_and_header() {
-        assert_eq!(
-            resolve_ui_locale(Some("fr"), Some("en"), Some("en")),
-            "fr"
-        );
+        assert_eq!(resolve_ui_locale(Some("fr"), Some("en"), Some("en")), "fr");
     }
 
     #[test]
@@ -135,10 +132,7 @@ mod tests {
     /// the cookie.
     #[test]
     fn resolve_ui_locale_invalid_explicit_param_falls_through_to_cookie() {
-        assert_eq!(
-            resolve_ui_locale(Some("xx"), Some("fr"), Some("en")),
-            "fr"
-        );
+        assert_eq!(resolve_ui_locale(Some("xx"), Some("fr"), Some("en")), "fr");
     }
 
     /// An invalid/garbage cookie value falls through to the

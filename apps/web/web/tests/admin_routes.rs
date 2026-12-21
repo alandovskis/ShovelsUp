@@ -1,3 +1,5 @@
+mod common;
+
 use axum::body::Body;
 use axum::http::{header, Request, StatusCode};
 use minijinja::Environment;
@@ -30,6 +32,7 @@ fn basic_auth_header(user: &str, password: &str) -> String {
 }
 
 async fn test_state(pool: PgPool) -> AppState {
+    common::relax_search_rate_limit();
     let redis_client = redis::Client::open("redis://localhost:6380").unwrap();
     let redis = redis::aio::ConnectionManager::new(redis_client)
         .await

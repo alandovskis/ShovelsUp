@@ -69,7 +69,10 @@ pub async fn run_due_fetch_jobs(
         .execute(pool)
         .await?;
 
-        let html_bytes = match fetcher.fetch_bytes(pool, municipality_id, &agenda_url).await {
+        let html_bytes = match fetcher
+            .fetch_bytes(pool, municipality_id, &agenda_url)
+            .await
+        {
             Ok(bytes) => bytes,
             Err(err) => {
                 sqlx::query!(
@@ -165,12 +168,11 @@ mod tests {
         // NULL and a pending fetch_jobs row is created for each via the
         // scheduler in a real run; here we insert one directly to isolate
         // this unit from Scheduler's behavior.
-        let municipality_id: Uuid = sqlx::query_scalar!(
-            "SELECT id FROM municipalities WHERE slug = 'toronto'"
-        )
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+        let municipality_id: Uuid =
+            sqlx::query_scalar!("SELECT id FROM municipalities WHERE slug = 'toronto'")
+                .fetch_one(&pool)
+                .await
+                .unwrap();
         sqlx::query!(
             "INSERT INTO fetch_jobs (municipality_id, scheduled_for) VALUES ($1, now())",
             municipality_id

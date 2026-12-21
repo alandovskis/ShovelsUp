@@ -1,6 +1,8 @@
 //! IMP-REQ-009-10: candidate → queue → confirm → timeline, end to end
 //! through the real HTTP routes (TC-REQ-009-1, -3, -4, -5).
 
+mod common;
+
 use axum::body::Body;
 use axum::http::{header, Request, StatusCode};
 use minijinja::{path_loader, Environment};
@@ -36,6 +38,7 @@ fn basic_auth_header(user: &str, password: &str) -> String {
 }
 
 async fn test_state(pool: PgPool) -> AppState {
+    common::relax_search_rate_limit();
     let mut env = Environment::new();
     env.set_loader(path_loader("../templates"));
     let redis_client = redis::Client::open("redis://localhost:6380").unwrap();

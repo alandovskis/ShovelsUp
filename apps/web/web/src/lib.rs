@@ -69,10 +69,7 @@ pub fn public_router(state: AppState) -> Router<AppState> {
     // exactly like `rate_limited_search_routes`, so its budget is tracked
     // independently under its own key namespace.
     let rate_limited_cta_event_routes = Router::new()
-        .route(
-            "/api/v1/cta-events",
-            post(routes::projects::post_cta_event),
-        )
+        .route("/api/v1/cta-events", post(routes::projects::post_cta_event))
         .layer(axum_middleware::from_fn_with_state(
             state,
             middleware::rate_limit::rate_limit_cta_events,

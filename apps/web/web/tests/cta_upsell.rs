@@ -17,6 +17,8 @@
 //! not project-data rendering), matching the precedent both of those files
 //! already set of one file per cross-cutting concern.
 
+mod common;
+
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use minijinja::{path_loader, Environment};
@@ -26,6 +28,7 @@ use tower::ServiceExt;
 use uuid::Uuid;
 
 async fn test_state(pool: PgPool) -> AppState {
+    common::relax_search_rate_limit();
     let mut env = Environment::new();
     env.set_loader(path_loader("../templates"));
     let redis_client = redis::Client::open("redis://localhost:6380").unwrap();

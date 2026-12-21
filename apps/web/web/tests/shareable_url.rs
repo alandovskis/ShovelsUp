@@ -28,6 +28,8 @@
 //! lives in `apps/web/e2e/tests/copy-link.spec.ts`; no Rust-side placeholder
 //! is kept here, matching the precedent set for TC-011-2/TC-011-3.
 
+mod common;
+
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use minijinja::{path_loader, Environment};
@@ -37,6 +39,7 @@ use tower::ServiceExt;
 use uuid::Uuid;
 
 async fn test_state(pool: PgPool) -> AppState {
+    common::relax_search_rate_limit();
     let mut env = Environment::new();
     env.set_loader(path_loader("../templates"));
     let redis_client = redis::Client::open("redis://localhost:6380").unwrap();
@@ -247,7 +250,7 @@ async fn tc_013_5_nonexistent_project_renders_not_found_page_en(pool: PgPool) {
     let html = String::from_utf8(body.to_vec()).unwrap();
 
     assert!(
-        html.contains("<html lang=\"en\">"),
+        html.contains("<html lang=\"en\" "),
         "expected the EN-locale not-found page shell, got: {html:?}"
     );
     assert!(
@@ -286,7 +289,7 @@ async fn tc_013_5_nonexistent_project_renders_not_found_page_fr(pool: PgPool) {
     let html = String::from_utf8(body.to_vec()).unwrap();
 
     assert!(
-        html.contains("<html lang=\"fr\">"),
+        html.contains("<html lang=\"fr\" "),
         "expected the FR-locale not-found page shell, got: {html:?}"
     );
     assert!(

@@ -21,6 +21,8 @@
 //! all, and the other three states are covered indirectly by asserting the
 //! rendered `project_detail.html` markup for each case instead.
 
+mod common;
+
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use minijinja::{path_loader, Environment};
@@ -34,6 +36,7 @@ use tower::ServiceExt;
 use uuid::Uuid;
 
 async fn test_state(pool: PgPool) -> AppState {
+    common::relax_search_rate_limit();
     let mut env = Environment::new();
     env.set_loader(path_loader("../templates"));
     let redis_client = redis::Client::open("redis://localhost:6380").unwrap();
@@ -502,7 +505,7 @@ async fn imp_req_006_05_project_detail_page_renders_french_labels(pool: PgPool) 
         .unwrap()
         .to_bytes();
     let html = String::from_utf8(body.to_vec()).unwrap();
-    assert!(html.contains("<html lang=\"fr\">"));
+    assert!(html.contains("<html lang=\"fr\" "));
     assert!(html.contains("Historique du projet"));
     assert!(html.contains("Aucun événement n’a encore été enregistré pour ce projet."));
 }

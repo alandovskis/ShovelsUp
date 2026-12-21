@@ -2,6 +2,8 @@
 //! `GET /api/v1/projects/search` handler and `public_search_documents`
 //! index (IMP-REQ-008-01/-02).
 
+mod common;
+
 use axum::body::Body;
 use axum::extract::connect_info::MockConnectInfo;
 use axum::http::{Request, StatusCode};
@@ -15,6 +17,7 @@ use tower::ServiceExt;
 use uuid::Uuid;
 
 async fn test_state(pool: PgPool) -> AppState {
+    common::relax_search_rate_limit();
     let mut env = Environment::new();
     env.set_loader(path_loader("../templates"));
     let redis_client = redis::Client::open("redis://localhost:6380").unwrap();
@@ -179,7 +182,9 @@ async fn seed_searchable_project_for_municipality_slug(
     )
     .fetch_one(pool)
     .await
-    .unwrap_or_else(|_| panic!("expected migration 002 to have seeded municipality slug '{municipality_slug}'"));
+    .unwrap_or_else(|_| {
+        panic!("expected migration 002 to have seeded municipality slug '{municipality_slug}'")
+    });
 
     // Real municipalities (unlike the fresh, always-unique ones
     // `seed_searchable_project` creates) are shared across multiple calls
@@ -815,12 +820,9 @@ async fn tc_002_5_valid_slug_with_no_matches_returns_empty_list(pool: PgPool) {
 /// filtered result count fails.
 #[sqlx::test(migrations = "./migrations")]
 async fn tc_002_6_municipality_slug_is_case_normalized(pool: PgPool) {
-    let montreal_project = seed_searchable_project_for_municipality_slug(
-        &pool,
-        "9 place jacques-cartier",
-        "montreal",
-    )
-    .await;
+    let montreal_project =
+        seed_searchable_project_for_municipality_slug(&pool, "9 place jacques-cartier", "montreal")
+            .await;
     seed_searchable_project_for_municipality_slug(&pool, "9 dundas square", "toronto").await;
     refresh_public_search_index(&pool).await.unwrap();
 
@@ -1107,7 +1109,10 @@ async fn tc_004_1_json_api_returns_paginated_envelope(pool: PgPool) {
         value["total"], 3,
         "total must reflect the full unpaginated match count, got: {value:?}"
     );
-    assert_eq!(value["page"], 1, "page defaults to 1 when absent, got: {value:?}");
+    assert_eq!(
+        value["page"], 1,
+        "page defaults to 1 when absent, got: {value:?}"
+    );
     assert_eq!(value["per_page"], 2, "got: {value:?}");
     assert_eq!(
         value["has_more"], true,
@@ -1267,14 +1272,13 @@ async fn tc_004_4_first_surfaced_at_is_immutable_across_refreshes(pool: PgPool) 
     .unwrap();
     refresh_public_search_index(&pool).await.unwrap();
 
-    let first_surfaced_at_after_second_refresh: chrono::DateTime<chrono::Utc> =
-        sqlx::query_scalar(
-            "SELECT first_surfaced_at FROM public_search_documents WHERE project_id = $1",
-        )
-        .bind(project_id)
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let first_surfaced_at_after_second_refresh: chrono::DateTime<chrono::Utc> = sqlx::query_scalar(
+        "SELECT first_surfaced_at FROM public_search_documents WHERE project_id = $1",
+    )
+    .bind(project_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
 
     assert_eq!(
         first_surfaced_at_initial, first_surfaced_at_after_second_refresh,
@@ -1356,8 +1360,7 @@ async fn tc_004_5_out_of_range_page_returns_empty_results_not_an_error(pool: PgP
 /// TC-004-4.
 #[sqlx::test(migrations = "./migrations")]
 async fn tc_007_1_last_7_days_preset_excludes_older_fixture(pool: PgPool) {
-    let recent_project =
-        seed_searchable_project(&pool, "1 rue recente", "Ville de Recente").await;
+    let recent_project = seed_searchable_project(&pool, "1 rue recente", "Ville de Recente").await;
     let old_project = seed_searchable_project(&pool, "2 rue ancienne", "Ville de Ancienne").await;
     refresh_public_search_index(&pool).await.unwrap();
 
@@ -1490,8 +1493,7 @@ async fn tc_007_3_date_from_after_date_to_rejected(pool: PgPool) {
         .unwrap();
 
     assert!(
-        response.status() == StatusCode::BAD_REQUEST
-            || response.status() == StatusCode::CONFLICT,
+        response.status() == StatusCode::BAD_REQUEST || response.status() == StatusCode::CONFLICT,
         "date_from after date_to must be rejected with 400/409 before any \
          query runs; documents today's gap (no validation exists yet), got: {}",
         response.status()
@@ -1950,9 +1952,7 @@ async fn imp_req_008_07_category_chip_row_renders_all_five_categories_with_label
 /// `municipalities`/`category_taxonomy` queries specifically, so a failure
 /// here can only be attributed to those degrading (or not) as designed.
 #[sqlx::test(migrations = "./migrations")]
-async fn imp_req_008_08_search_page_degrades_gracefully_on_categories_query_failure(
-    pool: PgPool,
-) {
+async fn imp_req_008_08_search_page_degrades_gracefully_on_categories_query_failure(pool: PgPool) {
     pool.close().await;
     let app = app(test_state(pool).await);
     let response = app
@@ -2125,9 +2125,12 @@ async fn imp_req_008_10_category_chip_labels_are_localized_in_french(pool: PgPoo
 /// the same pattern as TC-004-4/TC-007-1.
 #[sqlx::test(migrations = "./migrations")]
 async fn tc_009_1_sort_date_orders_by_latest_meeting_date_descending(pool: PgPool) {
-    let newer_project =
-        seed_searchable_project(&pool, "1 rue chronologie recente", "Ville de Chronologie Un")
-            .await;
+    let newer_project = seed_searchable_project(
+        &pool,
+        "1 rue chronologie recente",
+        "Ville de Chronologie Un",
+    )
+    .await;
     let older_project = seed_searchable_project(
         &pool,
         "2 rue chronologie ancienne",
@@ -2176,7 +2179,11 @@ async fn tc_009_1_sort_date_orders_by_latest_meeting_date_descending(pool: PgPoo
     let results = envelope["results"]
         .as_array()
         .unwrap_or_else(|| panic!("expected a 'results' array field, got: {envelope:?}"));
-    assert_eq!(results.len(), 2, "both fixtures must match, got: {results:?}");
+    assert_eq!(
+        results.len(),
+        2,
+        "both fixtures must match, got: {results:?}"
+    );
     assert_eq!(
         results[0]["project_id"].as_str().unwrap(),
         newer_project.to_string(),
@@ -2219,7 +2226,11 @@ async fn tc_009_2_sort_relevance_preserves_default_civic_address_order(pool: PgP
     let results = envelope["results"]
         .as_array()
         .unwrap_or_else(|| panic!("expected a 'results' array field, got: {envelope:?}"));
-    assert_eq!(results.len(), 2, "both fixtures must match, got: {results:?}");
+    assert_eq!(
+        results.len(),
+        2,
+        "both fixtures must match, got: {results:?}"
+    );
     assert_eq!(
         results[0]["civic_address_normalized"].as_str().unwrap(),
         "1 rue relevance alpha",
@@ -2277,7 +2288,11 @@ async fn tc_009_3_null_latest_meeting_date_sorts_last(pool: PgPool) {
     let results = envelope["results"]
         .as_array()
         .unwrap_or_else(|| panic!("expected a 'results' array field, got: {envelope:?}"));
-    assert_eq!(results.len(), 2, "both fixtures must match, got: {results:?}");
+    assert_eq!(
+        results.len(),
+        2,
+        "both fixtures must match, got: {results:?}"
+    );
     assert_eq!(
         results[0]["project_id"].as_str().unwrap(),
         dated_project.to_string(),
@@ -2871,14 +2886,12 @@ async fn tc_015_1_search_card_shows_days_and_source_count(pool: PgPool) {
     // backdate it directly, the same technique `tc_009_3`/`tc_009_4` use for
     // `latest_meeting_date`, to actually exercise the "N days ago" (N=5)
     // rendering path this test is named for.
-    sqlx::query(
-        "UPDATE public_search_documents SET first_detected_at = $1 WHERE project_id = $2",
-    )
-    .bind(chrono::Utc::now() - chrono::Duration::days(5))
-    .bind(project_id)
-    .execute(&pool)
-    .await
-    .unwrap();
+    sqlx::query("UPDATE public_search_documents SET first_detected_at = $1 WHERE project_id = $2")
+        .bind(chrono::Utc::now() - chrono::Duration::days(5))
+        .bind(project_id)
+        .execute(&pool)
+        .await
+        .unwrap();
 
     let app = app(test_state(pool).await);
     let response = app
@@ -2915,9 +2928,12 @@ async fn tc_015_1_search_card_shows_days_and_source_count(pool: PgPool) {
 /// TC-015-1: the indicator never renders.
 #[sqlx::test(migrations = "./migrations")]
 async fn tc_015_3_day_count_boundary_singular_and_today(pool: PgPool) {
-    let one_day_project =
-        seed_searchable_project(&pool, "2 rue frontiere un jour", "Ville de Frontierejour Un")
-            .await;
+    let one_day_project = seed_searchable_project(
+        &pool,
+        "2 rue frontiere un jour",
+        "Ville de Frontierejour Un",
+    )
+    .await;
     seed_searchable_project(
         &pool,
         "3 rue frontiere aujourdhui",
@@ -2930,14 +2946,12 @@ async fn tc_015_3_day_count_boundary_singular_and_today(pool: PgPool) {
     // necessary: `first_detected_at` is frozen at `now()` on first insert).
     // The "today" project is left alone — a fresh insert already reads 0
     // days ago, which is exactly the case it's meant to exercise.
-    sqlx::query(
-        "UPDATE public_search_documents SET first_detected_at = $1 WHERE project_id = $2",
-    )
-    .bind(chrono::Utc::now() - chrono::Duration::days(1))
-    .bind(one_day_project)
-    .execute(&pool)
-    .await
-    .unwrap();
+    sqlx::query("UPDATE public_search_documents SET first_detected_at = $1 WHERE project_id = $2")
+        .bind(chrono::Utc::now() - chrono::Duration::days(1))
+        .bind(one_day_project)
+        .execute(&pool)
+        .await
+        .unwrap();
 
     let app = app(test_state(pool).await);
 
@@ -3094,9 +3108,12 @@ async fn tc_015_4_source_count_pluralization(pool: PgPool) {
 /// partial/broken fragment or a literal "None") rather than a vacuous no-op.
 #[sqlx::test(migrations = "./migrations")]
 async fn tc_015_5_missing_field_omits_entire_indicator(pool: PgPool) {
-    let project_id =
-        seed_searchable_project(&pool, "6 rue indicateur absent", "Ville de Indicateurabsent")
-            .await;
+    let project_id = seed_searchable_project(
+        &pool,
+        "6 rue indicateur absent",
+        "Ville de Indicateurabsent",
+    )
+    .await;
     refresh_public_search_index(&pool).await.unwrap();
 
     // A normally-seeded-and-refreshed project always gets both fields
@@ -3164,14 +3181,12 @@ async fn tc_015_6_indicator_localized_en_fr(pool: PgPool) {
     // Backdate by 2 days so the EN assertion's plural "days ago" phrasing
     // (as opposed to "today") is actually exercised — see TC-015-1's own
     // comment on why this is necessary.
-    sqlx::query(
-        "UPDATE public_search_documents SET first_detected_at = $1 WHERE project_id = $2",
-    )
-    .bind(chrono::Utc::now() - chrono::Duration::days(2))
-    .bind(project_id)
-    .execute(&pool)
-    .await
-    .unwrap();
+    sqlx::query("UPDATE public_search_documents SET first_detected_at = $1 WHERE project_id = $2")
+        .bind(chrono::Utc::now() - chrono::Duration::days(2))
+        .bind(project_id)
+        .execute(&pool)
+        .await
+        .unwrap();
 
     let app = app(test_state(pool).await);
 
@@ -3193,7 +3208,9 @@ async fn tc_015_6_indicator_localized_en_fr(pool: PgPool) {
         .to_bytes();
     let html_en = String::from_utf8(body_en.to_vec()).unwrap();
     assert!(
-        html_en.contains("Detected") && html_en.contains("days ago from") && html_en.contains("council source"),
+        html_en.contains("Detected")
+            && html_en.contains("days ago from")
+            && html_en.contains("council source"),
         "expected the full English indicator sentence structure once wired up, got: {html_en}"
     );
 
@@ -3231,9 +3248,24 @@ async fn tc_015_6_indicator_localized_en_fr(pool: PgPool) {
 #[sqlx::test(migrations = "./migrations")]
 async fn imp_req_001_08_result_count_header_pluralization(pool: PgPool) {
     seed_searchable_project(&pool, "1 rue singulier compte", "Ville de Comptesingulier").await;
-    seed_searchable_project(&pool, "1 rue pluriel compte alpha", "Ville de Comptepluriel Un").await;
-    seed_searchable_project(&pool, "2 rue pluriel compte beta", "Ville de Comptepluriel Deux").await;
-    seed_searchable_project(&pool, "3 rue pluriel compte gamma", "Ville de Comptepluriel Trois").await;
+    seed_searchable_project(
+        &pool,
+        "1 rue pluriel compte alpha",
+        "Ville de Comptepluriel Un",
+    )
+    .await;
+    seed_searchable_project(
+        &pool,
+        "2 rue pluriel compte beta",
+        "Ville de Comptepluriel Deux",
+    )
+    .await;
+    seed_searchable_project(
+        &pool,
+        "3 rue pluriel compte gamma",
+        "Ville de Comptepluriel Trois",
+    )
+    .await;
     refresh_public_search_index(&pool).await.unwrap();
 
     let app = app(test_state(pool).await);
@@ -3463,8 +3495,18 @@ async fn imp_req_001_08_count_label_reflects_per_page_truncated_count(pool: PgPo
     seed_searchable_project(&pool, "1 rue troncature alpha", "Ville de Troncature Un").await;
     seed_searchable_project(&pool, "2 rue troncature beta", "Ville de Troncature Deux").await;
     seed_searchable_project(&pool, "3 rue troncature gamma", "Ville de Troncature Trois").await;
-    seed_searchable_project(&pool, "4 rue troncature delta", "Ville de Troncature Quatre").await;
-    seed_searchable_project(&pool, "5 rue troncature epsilon", "Ville de Troncature Cinq").await;
+    seed_searchable_project(
+        &pool,
+        "4 rue troncature delta",
+        "Ville de Troncature Quatre",
+    )
+    .await;
+    seed_searchable_project(
+        &pool,
+        "5 rue troncature epsilon",
+        "Ville de Troncature Cinq",
+    )
+    .await;
     refresh_public_search_index(&pool).await.unwrap();
 
     let app = app(test_state(pool).await);
@@ -3680,9 +3722,7 @@ fn search_page_shows_the_localized_loader_while_results_load() {
 /// preserve the currently-selected municipality across a form re-submission
 /// rather than resetting to blank.
 #[sqlx::test(migrations = "./migrations")]
-async fn imp_req_002_06_search_form_has_municipality_select_with_preserved_selection(
-    pool: PgPool,
-) {
+async fn imp_req_002_06_search_form_has_municipality_select_with_preserved_selection(pool: PgPool) {
     let app = app(test_state(pool).await);
 
     // No municipality_slug in the query string: the select must still render
@@ -3799,7 +3839,9 @@ async fn imp_req_002_07_search_form_has_responsive_filter_bar_wrapper(pool: PgPo
     let html = String::from_utf8(body.to_vec()).unwrap();
 
     assert!(
-        html.contains(r#"<form role="search" method="get" action="/projects" class="search-filter-bar">"#),
+        html.contains(
+            r#"<form role="search" method="get" action="/projects" class="search-filter-bar">"#
+        ),
         "expected the search form itself to carry the search-filter-bar wrapper class, got: {html}"
     );
     assert_eq!(
@@ -3892,9 +3934,7 @@ async fn imp_req_002_08_municipality_scoped_empty_state_names_the_municipality(p
 /// `empty_message` — the municipality-specific message must only replace it
 /// when a municipality filter was actually active.
 #[sqlx::test(migrations = "./migrations")]
-async fn imp_req_002_08_generic_empty_message_unaffected_when_no_municipality_filter(
-    pool: PgPool,
-) {
+async fn imp_req_002_08_generic_empty_message_unaffected_when_no_municipality_filter(pool: PgPool) {
     seed_searchable_project(&pool, "1 unrelated street 00208", "Some Other Town 00208").await;
     refresh_public_search_index(&pool).await.unwrap();
 
@@ -4209,9 +4249,7 @@ async fn imp_req_003_08_lang_toggle_link_renders_correct_target_and_href(pool: P
 /// first place). A separate follow-up request carrying that cookie but no
 /// `?lang=` param must still render French.
 #[sqlx::test(migrations = "./migrations")]
-async fn imp_req_003_08_lang_param_sets_cookie_and_cookie_persists_across_requests(
-    pool: PgPool,
-) {
+async fn imp_req_003_08_lang_param_sets_cookie_and_cookie_persists_across_requests(pool: PgPool) {
     seed_searchable_project(&pool, "70 rue cookie", "Ville de Montréal").await;
     refresh_public_search_index(&pool).await.unwrap();
 
@@ -4437,8 +4475,7 @@ async fn imp_req_004_06_pagination_controls_reflect_has_more_and_page(pool: PgPo
          to be rendered in a result row, got: {page_1_html}"
     );
     assert!(
-        page_1_html.contains(r#"class="search-pagination-next""#)
-            && page_1_html.contains("page=2"),
+        page_1_html.contains(r#"class="search-pagination-next""#) && page_1_html.contains("page=2"),
         "expected a Next link to page=2 on page 1 of a 2-page result set, \
          got: {page_1_html}"
     );
@@ -4470,8 +4507,7 @@ async fn imp_req_004_06_pagination_controls_reflect_has_more_and_page(pool: PgPo
          got: {page_2_html}"
     );
     assert!(
-        page_2_html.contains(r#"class="search-pagination-prev""#)
-            && page_2_html.contains("page=1"),
+        page_2_html.contains(r#"class="search-pagination-prev""#) && page_2_html.contains("page=1"),
         "expected a Previous link to page=1 on page 2, got: {page_2_html}"
     );
     assert!(
@@ -4816,9 +4852,7 @@ async fn imp_req_007_09_10_date_preset_control_reflects_query_string_state(pool:
 /// preserving `q`/`municipality_slug`/`lang`. Also confirms the chip is
 /// entirely absent when no date filter is active.
 #[sqlx::test(migrations = "./migrations")]
-async fn imp_req_007_10_11_applied_filter_chip_appears_and_clears_only_date_params(
-    pool: PgPool,
-) {
+async fn imp_req_007_10_11_applied_filter_chip_appears_and_clears_only_date_params(pool: PgPool) {
     seed_searchable_project(&pool, "1 rue chip test", "Ville de Chip").await;
     refresh_public_search_index(&pool).await.unwrap();
 
@@ -4964,8 +4998,7 @@ fn imp_req_007_11_date_filter_controls_meet_basic_accessibility_requirements() {
         "date_from input must have a <label for> matching its id, got: {html}"
     );
     assert!(
-        html.contains(r#"<label for="search-date-to">"#)
-            && html.contains(r#"id="search-date-to""#),
+        html.contains(r#"<label for="search-date-to">"#) && html.contains(r#"id="search-date-to""#),
         "date_to input must have a <label for> matching its id, got: {html}"
     );
     assert!(

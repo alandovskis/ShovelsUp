@@ -447,14 +447,15 @@ mod core {
     /// Pure string formatting — no I/O — so it lives in `core` alongside
     /// `format_result_count_label` and is unit-testable without a DB/HTTP
     /// server.
-    pub fn format_municipality_empty_message(lang: &str, municipality_display_name: &str) -> String {
+    pub fn format_municipality_empty_message(
+        lang: &str,
+        municipality_display_name: &str,
+    ) -> String {
         match lang {
             "fr" => format!(
                 "Aucun projet trouvé à {municipality_display_name} correspondant à votre recherche."
             ),
-            _ => format!(
-                "No projects found in {municipality_display_name} matching your search."
-            ),
+            _ => format!("No projects found in {municipality_display_name} matching your search."),
         }
     }
 
@@ -754,7 +755,10 @@ mod core {
     ///
     /// Pure data-in/data-out: no database access, no HTTP, no clock, no
     /// environment reads.
-    pub fn build_category_filter_href(ctx: FilterHrefContext<'_>, category: Option<&str>) -> String {
+    pub fn build_category_filter_href(
+        ctx: FilterHrefContext<'_>,
+        category: Option<&str>,
+    ) -> String {
         let mut pairs: Vec<String> = Vec::new();
         if !ctx.q.is_empty() {
             pairs.push(format!("q={}", percent_encode_query_value(ctx.q)));
@@ -824,10 +828,7 @@ mod core {
         if let Some(to) = ctx.date_to.filter(|s| !s.trim().is_empty()) {
             pairs.push(format!("date_to={}", percent_encode_query_value(to)));
         }
-        if let Some(code) = ctx
-            .category
-            .filter(|c| !c.trim().is_empty())
-        {
+        if let Some(code) = ctx.category.filter(|c| !c.trim().is_empty()) {
             pairs.push(format!("category={}", percent_encode_query_value(code)));
         }
         if target_sort == SortOrder::Date {
@@ -1095,18 +1096,12 @@ mod core {
 
         #[test]
         fn formats_singular_french() {
-            assert_eq!(
-                format_result_count_label("fr", 1),
-                "1 résultat trouvé"
-            );
+            assert_eq!(format_result_count_label("fr", 1), "1 résultat trouvé");
         }
 
         #[test]
         fn formats_plural_french() {
-            assert_eq!(
-                format_result_count_label("fr", 3),
-                "3 résultats trouvés"
-            );
+            assert_eq!(format_result_count_label("fr", 3), "3 résultats trouvés");
         }
 
         /// Documents `format_result_count_label`'s actual behavior at
@@ -1121,10 +1116,7 @@ mod core {
         #[test]
         fn formats_zero_as_plural_in_both_languages() {
             assert_eq!(format_result_count_label("en", 0), "0 results found");
-            assert_eq!(
-                format_result_count_label("fr", 0),
-                "0 résultats trouvés"
-            );
+            assert_eq!(format_result_count_label("fr", 0), "0 résultats trouvés");
         }
 
         /// A fixed reference instant used across `parse_date_filter` tests so
@@ -1182,14 +1174,10 @@ mod core {
 
         #[test]
         fn date_filter_valid_custom_range_parses_both_bounds() {
-            let result = parse_date_filter(
-                None,
-                Some("2026-06-01"),
-                Some("2026-06-30"),
-                fixed_now(),
-            )
-            .unwrap()
-            .unwrap();
+            let result =
+                parse_date_filter(None, Some("2026-06-01"), Some("2026-06-30"), fixed_now())
+                    .unwrap()
+                    .unwrap();
             assert_eq!(
                 result.start,
                 DateTime::parse_from_rfc3339("2026-06-01T00:00:00Z")
@@ -1250,25 +1238,17 @@ mod core {
 
         #[test]
         fn date_filter_date_from_after_date_to_is_rejected() {
-            let result = parse_date_filter(
-                None,
-                Some("2026-07-20"),
-                Some("2026-07-10"),
-                fixed_now(),
-            );
+            let result =
+                parse_date_filter(None, Some("2026-07-20"), Some("2026-07-10"), fixed_now());
             assert_eq!(result, Err(SearchValidationError::DateRangeInverted));
         }
 
         #[test]
         fn date_filter_date_from_equals_date_to_is_accepted() {
-            let result = parse_date_filter(
-                None,
-                Some("2026-07-10"),
-                Some("2026-07-10"),
-                fixed_now(),
-            )
-            .unwrap()
-            .unwrap();
+            let result =
+                parse_date_filter(None, Some("2026-07-10"), Some("2026-07-10"), fixed_now())
+                    .unwrap()
+                    .unwrap();
             assert!(result.start <= result.end);
         }
 
@@ -1287,7 +1267,10 @@ mod core {
                 .and_utc();
             let one_second_before = midnight - Duration::seconds(1);
 
-            assert!(midnight >= result.start, "midnight boundary must be inside the range");
+            assert!(
+                midnight >= result.start,
+                "midnight boundary must be inside the range"
+            );
             assert!(
                 one_second_before < result.start,
                 "one second before midnight must be outside the range"
@@ -1343,8 +1326,7 @@ mod core {
 
         #[test]
         fn municipality_slug_with_hyphens_and_digits_is_accepted() {
-            let result =
-                validate_municipality_slug(Some("saint-jean-2".to_string())).unwrap();
+            let result = validate_municipality_slug(Some("saint-jean-2".to_string())).unwrap();
             assert_eq!(result, Some("saint-jean-2".to_string()));
         }
 
@@ -1434,19 +1416,28 @@ mod core {
         #[test]
         fn category_valid_lowercase_code_is_accepted_unchanged() {
             let result = validate_category(Some("residential".to_string())).unwrap();
-            assert_eq!(result, Some(CategoryFilter::Code("residential".to_string())));
+            assert_eq!(
+                result,
+                Some(CategoryFilter::Code("residential".to_string()))
+            );
         }
 
         #[test]
         fn category_uppercase_is_normalized_to_lowercase() {
             let result = validate_category(Some("RESIDENTIAL".to_string())).unwrap();
-            assert_eq!(result, Some(CategoryFilter::Code("residential".to_string())));
+            assert_eq!(
+                result,
+                Some(CategoryFilter::Code("residential".to_string()))
+            );
         }
 
         #[test]
         fn category_surrounding_whitespace_is_trimmed() {
             let result = validate_category(Some("  residential  ".to_string())).unwrap();
-            assert_eq!(result, Some(CategoryFilter::Code("residential".to_string())));
+            assert_eq!(
+                result,
+                Some(CategoryFilter::Code("residential".to_string()))
+            );
         }
 
         #[test]
@@ -1473,29 +1464,20 @@ mod core {
         #[test]
         fn category_with_invalid_characters_is_rejected() {
             let result = validate_category(Some("not a real category!".to_string()));
-            assert_eq!(
-                result,
-                Err(SearchValidationError::InvalidCategoryFormat)
-            );
+            assert_eq!(result, Err(SearchValidationError::InvalidCategoryFormat));
         }
 
         #[test]
         fn category_with_accented_characters_is_rejected() {
             let result = validate_category(Some("résidentiel".to_string()));
-            assert_eq!(
-                result,
-                Err(SearchValidationError::InvalidCategoryFormat)
-            );
+            assert_eq!(result, Err(SearchValidationError::InvalidCategoryFormat));
         }
 
         #[test]
         fn category_too_long_is_rejected() {
             let too_long = "a".repeat(MAX_CATEGORY_CODE_LEN + 1);
             let result = validate_category(Some(too_long));
-            assert_eq!(
-                result,
-                Err(SearchValidationError::InvalidCategoryFormat)
-            );
+            assert_eq!(result, Err(SearchValidationError::InvalidCategoryFormat));
         }
 
         #[test]
@@ -1512,7 +1494,10 @@ mod core {
 
         #[test]
         fn sort_empty_string_defaults_to_relevance() {
-            assert_eq!(validate_sort(Some(String::new())).unwrap(), SortOrder::Relevance);
+            assert_eq!(
+                validate_sort(Some(String::new())).unwrap(),
+                SortOrder::Relevance
+            );
         }
 
         #[test]
@@ -1676,20 +1661,14 @@ mod core {
 
         #[test]
         fn municipality_display_name_toronto_english() {
-            assert_eq!(
-                municipality_display_name("toronto", "en"),
-                Some("Toronto")
-            );
+            assert_eq!(municipality_display_name("toronto", "en"), Some("Toronto"));
         }
 
         /// Toronto has no distinct French form: both languages share the
         /// same spelling.
         #[test]
         fn municipality_display_name_toronto_french() {
-            assert_eq!(
-                municipality_display_name("toronto", "fr"),
-                Some("Toronto")
-            );
+            assert_eq!(municipality_display_name("toronto", "fr"), Some("Toronto"));
         }
 
         #[test]
@@ -1807,7 +1786,10 @@ mod core {
 
         #[test]
         fn percent_encode_query_value_encodes_spaces() {
-            assert_eq!(percent_encode_query_value("rue saint-denis"), "rue%20saint-denis");
+            assert_eq!(
+                percent_encode_query_value("rue saint-denis"),
+                "rue%20saint-denis"
+            );
         }
 
         #[test]
@@ -2169,10 +2151,7 @@ mod core {
                 sort: None,
                 category: None,
             };
-            assert_eq!(
-                build_category_filter_href(ctx, None),
-                "/projects?lang=en"
-            );
+            assert_eq!(build_category_filter_href(ctx, None), "/projects?lang=en");
         }
 
         #[test]
@@ -2374,15 +2353,15 @@ mod core {
 
         #[test]
         fn synthesize_display_name_none_project_type_returns_address_alone() {
-            assert_eq!(
-                synthesize_display_name("123 main st", None),
-                "123 main st"
-            );
+            assert_eq!(synthesize_display_name("123 main st", None), "123 main st");
         }
 
         #[test]
         fn synthesize_display_name_blank_project_type_returns_address_alone() {
-            assert_eq!(synthesize_display_name("123 main st", Some("")), "123 main st");
+            assert_eq!(
+                synthesize_display_name("123 main st", Some("")),
+                "123 main st"
+            );
             assert_eq!(
                 synthesize_display_name("123 main st", Some("   ")),
                 "123 main st"
@@ -2426,16 +2405,16 @@ mod core {
         #[test]
         fn format_detection_sentence_none_when_source_count_missing() {
             let now = Utc::now();
-            assert_eq!(
-                format_detection_sentence("en", Some(now), None, now),
-                None
-            );
+            assert_eq!(format_detection_sentence("en", Some(now), None, now), None);
         }
 
         #[test]
         fn format_detection_sentence_none_when_source_count_non_positive() {
             let now = Utc::now();
-            assert_eq!(format_detection_sentence("en", Some(now), Some(0), now), None);
+            assert_eq!(
+                format_detection_sentence("en", Some(now), Some(0), now),
+                None
+            );
             assert_eq!(
                 format_detection_sentence("en", Some(now), Some(-1), now),
                 None
@@ -2703,16 +2682,15 @@ async fn run_search(
 
     // IMP-REQ-002-04: syntactic validation first (TC-002-2/-6), before any
     // DB query runs.
-    let municipality_slug = core::validate_municipality_slug(municipality_slug)
-        .map_err(|_| StatusCode::BAD_REQUEST)?;
+    let municipality_slug =
+        core::validate_municipality_slug(municipality_slug).map_err(|_| StatusCode::BAD_REQUEST)?;
 
     // IMP-REQ-008-05: syntactic validation of `category` (TC-008-3), same
     // split as `municipality_slug` above — `core::validate_category` only
     // checks shape/recognizes the `uncategorised` pseudo-value; existence of
     // a real code against the live `category_taxonomy` table is checked
     // below, once it's known the value isn't the pseudo-value.
-    let category_filter =
-        core::validate_category(category).map_err(|_| StatusCode::BAD_REQUEST)?;
+    let category_filter = core::validate_category(category).map_err(|_| StatusCode::BAD_REQUEST)?;
 
     // IMP-REQ-007-05: `date_preset`/`date_from`/`date_to` parsing/validation
     // also runs before any DB query, matching the `municipality_slug`
@@ -2987,7 +2965,9 @@ pub async fn search_projects(
 /// Degrades to 503 (TC-008-5) if the underlying query fails (e.g. DB
 /// unavailable), mirroring `run_search`'s existing pool-unavailable mapping,
 /// rather than crashing the whole search page this facet feeds.
-pub async fn list_categories(State(state): State<AppState>) -> Result<Json<Vec<String>>, StatusCode> {
+pub async fn list_categories(
+    State(state): State<AppState>,
+) -> Result<Json<Vec<String>>, StatusCode> {
     let codes = sqlx::query_scalar!(
         "SELECT code FROM category_taxonomy WHERE is_public ORDER BY sort_order"
     )
@@ -3239,7 +3219,11 @@ pub async fn get_search_page(
                 lang_toggle_label => labels.lang_toggle_label,
             })
             .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
-        return Ok((StatusCode::SERVICE_UNAVAILABLE, HeaderMap::new(), Html(html)));
+        return Ok((
+            StatusCode::SERVICE_UNAVAILABLE,
+            HeaderMap::new(),
+            Html(html),
+        ));
     }
 
     // IMP-REQ-004-05: htmx marks EVERY request it issues with
@@ -3326,20 +3310,19 @@ pub async fn get_search_page(
     // `run_search`). A query failure here degrades to an empty options list
     // (select still renders, just with only the blank "no filter" option)
     // rather than failing the whole page render.
-    let municipalities: Vec<MunicipalityOption> = sqlx::query!(
-        "SELECT slug, name FROM municipalities ORDER BY slug ASC"
-    )
-    .fetch_all(&state.db)
-    .await
-    .unwrap_or_default()
-    .into_iter()
-    .map(|row| MunicipalityOption {
-        display_name: core::municipality_display_name(&row.slug, lang)
-            .map(str::to_string)
-            .unwrap_or(row.name),
-        slug: row.slug,
-    })
-    .collect();
+    let municipalities: Vec<MunicipalityOption> =
+        sqlx::query!("SELECT slug, name FROM municipalities ORDER BY slug ASC")
+            .fetch_all(&state.db)
+            .await
+            .unwrap_or_default()
+            .into_iter()
+            .map(|row| MunicipalityOption {
+                display_name: core::municipality_display_name(&row.slug, lang)
+                    .map(str::to_string)
+                    .unwrap_or(row.name),
+                slug: row.slug,
+            })
+            .collect();
 
     // IMP-REQ-001-08: only shown alongside a non-empty result list — the
     // zero-results case stays exclusively owned by
@@ -3441,7 +3424,8 @@ pub async fn get_search_page(
     // value (`run_search` above already surfaced that as `search_error` —
     // this is purely about which toggle link renders "active" in the
     // chrome, not a second validation pass).
-    let active_sort = core::validate_sort(params.sort.clone()).unwrap_or(core::SortOrder::Relevance);
+    let active_sort =
+        core::validate_sort(params.sort.clone()).unwrap_or(core::SortOrder::Relevance);
     let active_sort_label = match active_sort {
         core::SortOrder::Date => "date",
         core::SortOrder::Relevance => "relevance",
@@ -3722,11 +3706,7 @@ mod search_labels_tests {
                 en.empty_state_heading,
                 fr.empty_state_heading,
             ),
-            (
-                "empty_state_body",
-                en.empty_state_body,
-                fr.empty_state_body,
-            ),
+            ("empty_state_body", en.empty_state_body, fr.empty_state_body),
             (
                 "empty_state_suggestions[0]",
                 en.empty_state_suggestions[0],
