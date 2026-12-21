@@ -1,10 +1,23 @@
-use shovelsup_pipeline::extractor::llm::AnthropicProvider;
+use shovelsup_pipeline::extractor::llm::{LlmError, LlmProvider};
 use shovelsup_pipeline::parser::ocr::TesseractOcrProvider;
 use shovelsup_pipeline::worker::run_due_fetch_jobs;
 use sqlx::PgPool;
 use uuid::Uuid;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
+
+/// These tests cover discovery, fetching and ingestion, not extraction
+/// quality, so they use a stub LLM that reports "no mention" instead of
+/// calling the real API (which would need ANTHROPIC_API_KEY and network
+/// access in CI). Extraction itself is covered by pipeline_extraction*.rs.
+struct NoMentionLlm;
+
+#[async_trait::async_trait]
+impl LlmProvider for NoMentionLlm {
+    async fn complete(&self, _system: &str, _user_content: &str) -> Result<String, LlmError> {
+        Ok(r#"{"has_mention":false,"physical_work":false,"project_name":null,"civic_address":null,"project_type":null,"scale_units":null,"scale_gfa_sqm":null,"scale_storeys":null,"approval_status_raw":null}"#.to_string())
+    }
+}
 
 /// Seeds a municipality whose agenda_url points at the mock server's
 /// listing endpoint, with the mock server's host allowlisted.
@@ -65,7 +78,7 @@ async fn worker_ingests_a_discovered_document_end_to_end(pool: PgPool) {
     .unwrap();
 
     let ocr = TesseractOcrProvider;
-    let llm = AnthropicProvider::from_env();
+    let llm = NoMentionLlm;
     let summary = run_due_fetch_jobs(&pool, &ocr, &llm).await.unwrap();
 
     assert_eq!(summary.documents_ingested, 1);
@@ -79,7 +92,10 @@ async fn worker_ingests_a_discovered_document_end_to_end(pool: PgPool) {
     .await
     .unwrap()
     .unwrap();
-    assert_eq!(source_doc_count, 1, "only the pv link should have been fetched, not odj");
+    assert_eq!(
+        source_doc_count, 1,
+        "only the pv link should have been fetched, not odj"
+    );
 
     let job_status: String = sqlx::query_scalar!(
         "SELECT status FROM fetch_jobs WHERE municipality_id = $1",
@@ -125,7 +141,7 @@ async fn worker_does_not_refetch_already_ingested_documents(pool: PgPool) {
     .await
     .unwrap();
     let ocr = TesseractOcrProvider;
-    let llm = AnthropicProvider::from_env();
+    let llm = NoMentionLlm;
     run_due_fetch_jobs(&pool, &ocr, &llm).await.unwrap();
 
     sqlx::query!(
@@ -148,7 +164,10 @@ async fn worker_does_not_refetch_already_ingested_documents(pool: PgPool) {
     .await
     .unwrap()
     .unwrap();
-    assert_eq!(source_doc_count, 1, "second run must not create a duplicate row");
+    assert_eq!(
+        source_doc_count, 1,
+        "second run must not create a duplicate row"
+    );
 }
 
 /// The listing page itself failing to fetch must fail the job with a
@@ -172,7 +191,7 @@ async fn worker_marks_job_failed_when_listing_page_fetch_fails(pool: PgPool) {
     .unwrap();
 
     let ocr = TesseractOcrProvider;
-    let llm = AnthropicProvider::from_env();
+    let llm = NoMentionLlm;
     let summary = run_due_fetch_jobs(&pool, &ocr, &llm).await.unwrap();
 
     assert_eq!(summary.failed, 1);
@@ -228,11 +247,17 @@ async fn worker_isolates_one_bad_discovered_document_from_the_rest(pool: PgPool)
     .unwrap();
 
     let ocr = TesseractOcrProvider;
-    let llm = AnthropicProvider::from_env();
+    let llm = NoMentionLlm;
     let summary = run_due_fetch_jobs(&pool, &ocr, &llm).await.unwrap();
 
-    assert_eq!(summary.documents_ingested, 1, "the good document must still be ingested");
-    assert_eq!(summary.failed, 1, "the bad document is counted as failed, not silently dropped");
+    assert_eq!(
+        summary.documents_ingested, 1,
+        "the good document must still be ingested"
+    );
+    assert_eq!(
+        summary.failed, 1,
+        "the bad document is counted as failed, not silently dropped"
+    );
 
     let job_status: String = sqlx::query_scalar!(
         "SELECT status FROM fetch_jobs WHERE municipality_id = $1",

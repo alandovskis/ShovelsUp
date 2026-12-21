@@ -384,7 +384,10 @@ async fn test_fetch_bytes_returns_body_without_persisting(pool: PgPool) {
         .await
         .unwrap()
         .unwrap();
-    assert_eq!(count, 0, "fetch_bytes must not persist a source_documents row");
+    assert_eq!(
+        count, 0,
+        "fetch_bytes must not persist a source_documents row"
+    );
 }
 
 /// fetch_bytes still enforces the domain allowlist.

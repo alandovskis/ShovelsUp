@@ -18,6 +18,8 @@
 //! asserting `public_router().layers().is_empty()` or similar router
 //! introspection).
 
+mod common;
+
 use axum::body::Body;
 use axum::extract::connect_info::MockConnectInfo;
 use axum::http::{Request, StatusCode};
@@ -52,6 +54,7 @@ fn unique_peer_addr() -> SocketAddr {
 }
 
 async fn test_state(pool: PgPool) -> AppState {
+    common::relax_search_rate_limit();
     let mut env = Environment::new();
     env.set_loader(path_loader("../templates"));
     let redis_client = redis::Client::open("redis://localhost:6380").unwrap();
@@ -246,12 +249,7 @@ async fn tc_010_04_public_routes_never_return_auth_challenge_status(pool: PgPool
     for path in public_paths {
         let response = app
             .clone()
-            .oneshot(
-                Request::builder()
-                    .uri(&path)
-                    .body(Body::empty())
-                    .unwrap(),
-            )
+            .oneshot(Request::builder().uri(&path).body(Body::empty()).unwrap())
             .await
             .unwrap();
 
@@ -303,7 +301,10 @@ async fn tc_010_05_admin_routes_still_require_auth(pool: PgPool) {
         .oneshot(
             Request::builder()
                 .uri("/admin/review_queue")
-                .header("authorization", "Basic bm90LWEtcmVhbC11c2VyOm5vdC1hLXJlYWwtcGFzcw==")
+                .header(
+                    "authorization",
+                    "Basic bm90LWEtcmVhbC11c2VyOm5vdC1hLXJlYWwtcGFzcw==",
+                )
                 .body(Body::empty())
                 .unwrap(),
         )
