@@ -36,7 +36,11 @@
        class="search-pagination-next"
        hx-get="{{ next_page_href }}"
        hx-trigger="revealed"
+       hx-indicator="next .search-loading-more"
        hx-swap="outerHTML">{{ pagination_next_label | default("Next", true) }}</a>
+    <div class="search-loading-more">
+        {% with loader_label = loading_label | default("Loading…", true) %}{% include "loader.html" %}{% endwith %}
+    </div>
     {% endif %}
 </nav>
 {% elif has_searched | default(false) %}

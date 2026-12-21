@@ -8,7 +8,7 @@ Two brand colors, sourced directly from `logo.svg`:
 
 | Token | Hex | Role |
 |-------|-----|------|
-| Brand Primary | `#E84E0F` | Primary actions, links, highlights |
+| Brand Primary | `#E84E0F` (web: `#AF4B04`) | Primary actions, links, highlights |
 | Foreground Primary | `#1B1F22` | Body text, headings |
 
 ### iOS
@@ -35,12 +35,13 @@ Reference via the Material3 theme — add to `Color.kt` and wire into `ShovelsUp
 
 ### Web
 
-The web app takes its tokens and the reusable component rules (cards, status indicators, chips, toggles, pagination) from the design system's `shovelsup.css`, vendored in `apps/web/static/css/design-system/` at the commit in `REV` (`apps/web/scripts/sync-design-system.sh` updates it). `base.html` loads it before `main.css` and sets `data-brand="shovelsup"` on `<html>`. `main.css` keeps layout and page rules only; change a token or a component there in the design system, not here.
+The web app takes its tokens, the reusable component rules (cards, status indicators, chips, toggles, pagination), the shared site header, the loader and its typefaces from a release of the [design system](https://github.com/landovskis/design-system/releases), vendored in `apps/web/static/css/design-system/` at the tag in `REV` (`apps/web/scripts/sync-design-system.sh <tag>` updates it). `base.html` loads `fonts/shovelsup.css`, `forge.css`, `shovelsup.css`, then `main.css`, and sets `data-brand="shovelsup"` and `data-theme="light"` on `<html>` (the web app has no dark theme). `main.css` keeps layout and page rules only; change a token or a shared component there in the design system, not here.
 
-Defined as CSS custom properties in `static/css/main.css`:
+The web accent is burnt orange `#AF4B04`, dark enough for text (WCAG AA) on the paper and on white, with white text (`--accent-ink`) on accent fills. iOS, Android and the logo keep `#E84E0F`.
 
 ```css
-var(--color-primary)  /* #E84E0F */
+var(--color-primary)  /* #AF4B04 */
+var(--accent-ink)     /* #FFFFFF, text on an accent fill */
 var(--color-text)     /* #1B1F22 */
 ```
 
@@ -48,13 +49,13 @@ Never hardcode hex values in templates or component styles.
 
 ## Typography
 
-Each platform uses its native system font stack. No custom typefaces.
+The web uses the design system's ShovelsUp typefaces, self-hosted; iOS and Android use their native system fonts.
 
 | Platform | Font |
 |----------|------|
 | iOS | SF Pro (SwiftUI default) |
 | Android | Roboto (Material3 default) |
-| Web | `system-ui, -apple-system, sans-serif` |
+| Web | Public Sans (UI), Archivo (headlines, `--font-display`), then `system-ui, -apple-system, sans-serif` |
 
 The logo wordmark uses Helvetica Neue — this is **display only**, not used in UI.
 
@@ -127,7 +128,7 @@ Use Material theme surface, outline, and content colors for Standard cards. Rout
 
 #### Web
 
-Use the semantic CSS custom properties already defined in `static/css/main.css`:
+Use the semantic CSS custom properties from the design system:
 
 ```css
 background: var(--color-surface);

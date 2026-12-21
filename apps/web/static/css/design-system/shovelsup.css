@@ -2,7 +2,7 @@
    (civic-record cards, status indicators, chips, toggles, pagination, badges). Tokens keep ShovelsUp's own --color-* names and alias the Forge names.
    Rules are nested under the brand so they never leak into other brands. */
 :root[data-brand='shovelsup'] {
-  --color-primary: #F97316;
+  --color-primary: #AF4B04;
   --color-text: #1B1F22;
   --color-bg: #F4F1EA;
   --color-surface: #FFFFFF;
@@ -10,8 +10,31 @@
   --color-line: #D7D2C8;
   --color-map: #E8E3D9;
   --color-success: #276A4D;
-  --font-sans: system-ui, -apple-system, sans-serif;
+  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
   --radius: 0.5rem;
+  /* Typography (fonts: styles/fonts/shovelsup.css): Public Sans for the UI, Archivo for headlines, the system mono.
+     Civic-record voice: heavy, tightly set headlines and heavy, widely tracked caps labels. */
+  --sans: var(--font-sans);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-display: "Archivo", var(--font-sans);
+  --font-label: var(--font-sans);
+  --text-display: clamp(2.25rem, 5vw, 3.5rem); /* guess */
+  --text-title: clamp(1.6rem, 2.8vw, 2.5rem);  /* the permit card's h2 */
+  --text-lede: clamp(1.1rem, 2.4vw, 1.35rem);
+  --text-body: 1rem;
+  --text-control: 0.95rem;
+  --text-label: 0.75rem;                       /* the eyebrow */
+  --text-small: 0.7rem;                        /* badges */
+  --weight-display: 800;                       /* guess */
+  --weight-title: 700;
+  --weight-control: 700;                       /* guess */
+  --weight-label: 800;
+  --leading-display: 1.1;
+  --leading-body: 1.5;
+  --tracking-display: -0.045em;
+  --tracking-title: -0.045em;
+  --tracking-label: 0.15em;
+  --case-label: uppercase;
 }
 /* Dark: the proposed set in forge.css; ShovelsUp's own names follow it. */
 :root[data-brand='shovelsup'][data-theme='dark'] {
@@ -23,6 +46,59 @@
   --color-line: var(--line);
   --color-map: var(--surface-2);
   --color-success: var(--green); /* proposed, not from ShovelsUp */
+}
+
+/* The shared site header (forge.css), ShovelsUp's way: Forge's floating bar on the warm surface, in the UI sans; the
+   current page in the accent with an accent underline. A first guess: the web app's own header is not extracted yet. */
+:root[data-brand='shovelsup'] {
+  --brand-font: var(--font-sans);
+  --nav-font: var(--font-sans);
+  --nav-size: 0.95rem;
+  --nav-weight: 500;
+  --nav-current-edge: var(--accent);
+}
+
+/* The shared loader (forge.css), ShovelsUp's way: a shovel lifting earth onto a heap. Orange only marks the earth being
+   moved. Square and flat, a site sign rather than a cartoon. A design guess, not from the app. */
+:root[data-brand='shovelsup'] {
+  --loader-font: var(--font-sans);
+  /* 1 ground, 2 shovel, 3 the load of earth, 4 heap */
+  --loader-shape-1: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M2 54h18l3 5h10l3-5h26v4H39l-3 5H20l-3-5H2z'/></svg>");
+  --loader-shape-2: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g transform='translate(4 32) rotate(-8)'><path d='M0-6h4v4h18v-4h11l7 6-7 6H22V2H4v4H0z'/></g></svg>");
+  --loader-shape-3: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g transform='translate(4 32) rotate(-8)'><path d='M23-6l3-6h6l4 6z'/></g></svg>");
+  --loader-shape-4: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M40 54l6-10h8l7 10z'/></svg>");
+  --loader-fill-1: var(--muted);
+  --loader-fill-2: var(--text);
+  --loader-fill-3: var(--accent);
+  --loader-fill-4: var(--muted);
+  --loader-origin-2: 6% 50%;
+  --loader-origin-3: 6% 50%;
+  --loader-origin-4: 78% 84%;
+  --loader-motion-1: none;
+  --loader-motion-2: shovelsup-loader-dig 2.4s ease-in-out infinite;
+  --loader-motion-3: shovelsup-loader-load 2.4s ease-in-out infinite;
+  --loader-motion-4: shovelsup-loader-heap 2.4s ease-out infinite;
+}
+/* Dig, lift, toss, go back. The load rides the blade until the toss, then lands on the heap. */
+@keyframes shovelsup-loader-dig {
+  0%, 100% { transform: rotate(20deg); }
+  15%, 22% { transform: rotate(46deg); }
+  46%, 54% { transform: rotate(0); }
+  62% { transform: rotate(-10deg); }
+  76% { transform: rotate(0); }
+}
+@keyframes shovelsup-loader-load {
+  0%, 15% { transform: rotate(46deg); opacity: 0; }
+  22% { transform: rotate(46deg); opacity: 1; }
+  46%, 54% { transform: rotate(0); opacity: 1; }
+  62% { transform: translate(10%, -12%) rotate(-6deg); animation-timing-function: ease-in; }
+  74% { transform: translate(32%, 24%) rotate(8deg); opacity: 1; }
+  80%, 100% { transform: translate(32%, 32%) rotate(8deg); opacity: 0; }
+}
+@keyframes shovelsup-loader-heap {
+  0%, 74% { transform: none; }
+  80% { transform: scale(1.06, 1.18); }
+  100% { transform: none; }
 }
 
 :root[data-brand='shovelsup'] {

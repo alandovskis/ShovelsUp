@@ -165,6 +165,7 @@ struct QueueLabels {
     overdue_label: &'static str,
     stale_conflict_message: &'static str,
     nav_projects: &'static str,
+    nav_label: &'static str,
 }
 
 fn queue_labels(lang: &str) -> QueueLabels {
@@ -182,6 +183,7 @@ fn queue_labels(lang: &str) -> QueueLabels {
             stale_conflict_message:
                 "Ce candidat a changé depuis son chargement. Actualisez et réessayez.",
             nav_projects: "Projets",
+            nav_label: "Principale",
         },
         _ => QueueLabels {
             page_title: "Review queue",
@@ -196,6 +198,7 @@ fn queue_labels(lang: &str) -> QueueLabels {
             stale_conflict_message:
                 "This candidate has changed since it was loaded. Refresh and try again.",
             nav_projects: "Projects",
+            nav_label: "Main",
         },
     }
 }
@@ -232,6 +235,7 @@ pub async fn get_review_queue_page(
         .render(context! {
             lang => lang,
             nav_projects => labels.nav_projects,
+            nav_label => labels.nav_label,
             page_title => labels.page_title,
             heading => labels.heading,
             tab_open => labels.tab_open,

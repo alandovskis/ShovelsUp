@@ -168,7 +168,7 @@
                 >{{ retry_label | default("Retry timeline", true) }}</button>
             </div>
             {% elif timeline_loading | default(false) %}
-            <p class="timeline-loading" role="status">{{ timeline_loading_label | default("Loading timeline…", true) }}</p>
+            {% with loader_label = timeline_loading_label | default("Loading timeline…", true) %}{% include "loader.html" %}{% endwith %}
             {% elif timeline_events is defined and timeline_events | length > 0 %}
             <ol class="timeline-events">
                 {% for event in timeline_events %}

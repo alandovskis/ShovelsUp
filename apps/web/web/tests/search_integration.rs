@@ -3637,10 +3637,40 @@ fn imp_req_002_10_municipality_select_meets_basic_accessibility_requirements() {
         !html.contains("tabindex=\"-1\""),
         "municipality select must remain keyboard-operable (no tabindex=-1), got: {html}"
     );
+    // The results region after the controls holds the loader, whose art is aria-hidden by design.
+    let controls = html
+        .split(r#"<div class="search-results-region">"#)
+        .next()
+        .unwrap();
     assert!(
-        !html.contains("aria-hidden") && !html.contains("disabled"),
+        !controls.contains("aria-hidden") && !controls.contains("disabled"),
         "municipality select and its label must not be hidden from assistive tech \
          or disabled, got: {html}"
+    );
+}
+
+/// The design system's loader covers the results while htmx fetches them: every in-page control that swaps
+/// `#search-results` points at it, and its label is written out in the page's language.
+#[test]
+fn search_page_shows_the_localized_loader_while_results_load() {
+    let mut env = Environment::new();
+    env.set_loader(path_loader("../templates"));
+    let html = env
+        .get_template("search.html")
+        .unwrap()
+        .render(context! { lang => "fr", loading_label => "Chargement…" })
+        .unwrap();
+
+    assert!(html.contains(r#"id="search-loading""#), "got: {html}");
+    assert!(
+        html.contains(r#"<div class="loader" role="status">"#)
+            && html.contains(r#"<span class="loader__label">Chargement…</span>"#),
+        "got: {html}"
+    );
+    assert_eq!(
+        html.matches(r##"hx-target="#search-results""##).count(),
+        html.matches(r##"hx-indicator="#search-loading""##).count(),
+        "every control that swaps the results must show the loader, got: {html}"
     );
 }
 
@@ -4947,8 +4977,13 @@ fn imp_req_007_11_date_filter_controls_meet_basic_accessibility_requirements() {
         !html.contains("tabindex=\"-1\""),
         "date-filter controls must remain keyboard-operable, got: {html}"
     );
+    // The results region after the controls holds the loader, whose art is aria-hidden by design.
+    let controls = html
+        .split(r#"<div class="search-results-region">"#)
+        .next()
+        .unwrap();
     assert!(
-        !html.contains("aria-hidden") && !html.contains("disabled"),
+        !controls.contains("aria-hidden") && !controls.contains("disabled"),
         "date-filter controls and their labels must not be hidden from \
          assistive tech or disabled, got: {html}"
     );

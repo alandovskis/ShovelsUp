@@ -928,6 +928,7 @@ struct TimelineLabels {
     timeline_empty_message: &'static str,
     status_update_fallback: &'static str,
     nav_projects: &'static str,
+    nav_label: &'static str,
     confidence_notice_label: &'static str,
     confidence_unassessed_fallback: &'static str,
     source_document_link_label: &'static str,
@@ -1050,6 +1051,7 @@ fn timeline_labels(lang: &str) -> TimelineLabels {
             timeline_empty_message: "Aucun événement n’a encore été enregistré pour ce projet.",
             status_update_fallback: "Mise à jour enregistrée",
             nav_projects: "Projets",
+            nav_label: "Principale",
             confidence_notice_label: "Niveau de confiance : ",
             confidence_unassessed_fallback: "pas encore évalué",
             source_document_link_label: "Voir le document source",
@@ -1066,6 +1068,7 @@ fn timeline_labels(lang: &str) -> TimelineLabels {
             timeline_empty_message: "No timeline events have been recorded for this project yet.",
             status_update_fallback: "Update recorded",
             nav_projects: "Projects",
+            nav_label: "Main",
             confidence_notice_label: "Confidence level: ",
             confidence_unassessed_fallback: "not yet assessed",
             source_document_link_label: "View source document",
@@ -1134,6 +1137,7 @@ pub async fn get_project_detail_page(
             .render(context! {
                 lang => lang,
                 nav_projects => labels.nav_projects,
+                nav_label => labels.nav_label,
                 page_title => labels.page_title,
                 timeline_title => labels.timeline_title,
                 timeline_error => true,
@@ -1156,6 +1160,7 @@ pub async fn get_project_detail_page(
                 .render(context! {
                     lang => lang,
                     nav_projects => labels.nav_projects,
+                    nav_label => labels.nav_label,
                     page_title => labels.page_title,
                     page_error => true,
                     page_error_title => title,
@@ -1341,6 +1346,7 @@ pub async fn get_project_detail_page(
         .render(context! {
             lang => lang,
             nav_projects => labels.nav_projects,
+            nav_label => labels.nav_label,
             page_title => labels.page_title,
             timeline_title => labels.timeline_title,
             timeline_empty_message => labels.timeline_empty_message,

@@ -3015,6 +3015,8 @@ struct SearchLabels {
     // `search-empty-action` element classes).
     empty_guidance: &'static str,
     nav_projects: &'static str,
+    nav_label: &'static str,
+    loading_label: &'static str,
     municipality_select_label: &'static str,
     municipality_all_option: &'static str,
     // IMP-REQ-003-08: the EN/FR toggle link's own text — the TARGET
@@ -3087,6 +3089,8 @@ fn search_labels(lang: &str) -> SearchLabels {
             empty_message: "Aucun projet ne correspond à votre recherche.",
             empty_guidance: "Essayez une recherche plus large : utilisez un mot-clé plus général ou vérifiez l'orthographe de l'adresse ou de la municipalité.",
             nav_projects: "Projets",
+            nav_label: "Principale",
+            loading_label: "Chargement…",
             municipality_select_label: "Municipalité",
             municipality_all_option: "Toutes les municipalités",
             lang_toggle_label: "English",
@@ -3127,6 +3131,8 @@ fn search_labels(lang: &str) -> SearchLabels {
             empty_message: "No projects match your search.",
             empty_guidance: "Try broadening your search: use a more general keyword, or double-check the spelling of the address or municipality.",
             nav_projects: "Projects",
+            nav_label: "Main",
+            loading_label: "Loading…",
             municipality_select_label: "Municipality",
             municipality_all_option: "All municipalities",
             lang_toggle_label: "Français",
@@ -3216,6 +3222,8 @@ pub async fn get_search_page(
             .render(context! {
                 lang => lang,
                 nav_projects => labels.nav_projects,
+                nav_label => labels.nav_label,
+                loading_label => labels.loading_label,
                 page_title => labels.page_title,
                 heading => labels.heading,
                 search_label => labels.search_label,
@@ -3504,6 +3512,8 @@ pub async fn get_search_page(
         .render(context! {
             lang => lang,
             nav_projects => labels.nav_projects,
+            nav_label => labels.nav_label,
+            loading_label => labels.loading_label,
             page_title => labels.page_title,
             heading => labels.heading,
             search_label => labels.search_label,
@@ -3614,7 +3624,7 @@ mod search_labels_tests {
         // `SearchLabels` field has a genuinely distinct EN/FR wording.
         let identical_by_design: &[&str] = &[];
 
-        let pairs: [(&str, &str, &str); 34] = [
+        let pairs: [(&str, &str, &str); 36] = [
             ("page_title", en.page_title, fr.page_title),
             ("heading", en.heading, fr.heading),
             ("search_label", en.search_label, fr.search_label),
@@ -3622,6 +3632,8 @@ mod search_labels_tests {
             ("empty_message", en.empty_message, fr.empty_message),
             ("empty_guidance", en.empty_guidance, fr.empty_guidance),
             ("nav_projects", en.nav_projects, fr.nav_projects),
+            ("nav_label", en.nav_label, fr.nav_label),
+            ("loading_label", en.loading_label, fr.loading_label),
             (
                 "municipality_select_label",
                 en.municipality_select_label,
