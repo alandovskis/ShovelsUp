@@ -7,7 +7,7 @@ name: CodeQL
 
 on:
   push:
-    branches: [main, claude/dreamy-fermi-0d36nw]
+    branches: [main]
   pull_request:
     branches: [main]
   schedule:
@@ -85,4 +85,3 @@ jobs:
         uses: github/codeql-action/analyze@v4
         with:
           category: "/language:${{ matrix.language }}"
-          upload: never
