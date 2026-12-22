@@ -479,7 +479,7 @@ async fn imp_req_006_04_project_detail_page_renders_loaded_state(pool: PgPool) {
         .to_bytes();
     let html = String::from_utf8(body.to_vec()).unwrap();
     assert!(html.contains("approved"));
-    assert!(html.contains("timeline-event"));
+    assert!(html.contains("event-list__item"));
 }
 
 /// IMP-REQ-006-05: FR/EN strings render per `Accept-Language`.
@@ -835,7 +835,7 @@ async fn imp_req_005_09_detail_fields_have_responsive_wrapper_class(pool: PgPool
         .find(r#"<div class="project-detail-fields">"#)
         .expect("expected a .project-detail-fields wrapper div around the REQ-005 detail fields");
     let wrapper_end = html[wrapper_start..]
-        .find("</div>")
+        .find("\n    </div>")
         .map(|offset| wrapper_start + offset)
         .expect("expected the .project-detail-fields wrapper div to be closed");
     let wrapper_html = &html[wrapper_start..wrapper_end];
@@ -920,7 +920,10 @@ async fn imp_req_005_14_detail_fields_are_accessible(pool: PgPool) {
     // (2) confidence-notice / description-language-notice convey meaning
     // via text, not color alone: no inline color styling on either
     // element, and each renders non-empty text content.
-    for id in ["confidence-notice", "description-language-notice"] {
+    for (id, end) in [
+        ("confidence-notice", "</dd>"),
+        ("description-language-notice", "</p>"),
+    ] {
         let start = html
             .find(&format!(r#"id="{id}""#))
             .unwrap_or_else(|| panic!("expected a #{id} element"));
@@ -929,9 +932,9 @@ async fn imp_req_005_14_detail_fields_are_accessible(pool: PgPool) {
             .map(|offset| start + offset + 1)
             .unwrap_or_else(|| panic!("expected the #{id} opening tag to close"));
         let text_end = html[tag_close..]
-            .find("</p>")
+            .find(end)
             .map(|offset| tag_close + offset)
-            .unwrap_or_else(|| panic!("expected a closing </p> for #{id}"));
+            .unwrap_or_else(|| panic!("expected a closing {end} for #{id}"));
         let element_text = html[tag_close..text_end].trim();
         assert!(
             !element_text.is_empty(),
@@ -1256,7 +1259,7 @@ async fn tc_006_5_citation_query_failure_isolated_from_page(pool: PgPool) {
         .to_bytes();
     let html = String::from_utf8(body.to_vec()).unwrap();
     assert!(
-        html.contains("timeline-event") || html.contains("citation-error"),
+        html.contains("event-list__item") || html.contains("citation-error"),
         "expected the rest of the page to render normally with a graceful citation \
          fallback/error state, got: {html}"
     );
@@ -1737,22 +1740,22 @@ async fn project_detail_all_new_fields_render_in_french(pool: PgPool) {
         .to_bytes();
     let html = String::from_utf8(body.to_vec()).unwrap();
 
-    // "Type de projet : " is deliberately absent: project_type now renders
+    // "Type de projet" is deliberately absent: project_type now renders
     // as a bare badge next to the <h1>, not a labeled row (see
     // project_detail.html's .project-title-row), so it carries no label
-    // prefix in either language. "Adresse : " is likewise absent: the
+    // prefix in either language. "Adresse" is likewise absent: the
     // address only renders as the page's <h1>/<title> now, with no
     // separate labeled row in the fields box.
     for label in [
-        "Nom du projet : ",
-        "Catégorie : ",
-        "Numéro de référence : ",
-        "Unités : ",
-        "Superficie de plancher (m²) : ",
-        "Étages : ",
+        "Nom du projet",
+        "Catégorie",
+        "Numéro de référence",
+        "Unités",
+        "Superficie de plancher (m²)",
+        "Étages",
     ] {
         assert!(
-            html.contains(label),
+            html.contains(&format!("<dt>{label}</dt>")),
             "expected FR label {label:?} to render, got: {html}"
         );
     }

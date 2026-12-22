@@ -6,34 +6,43 @@
 {% if result_count_label %}
 <p class="search-result-count">{{ result_count_label }}</p>
 {% endif %}
-<ul class="search-results-list">
+{% set status_tones = {"approved": "good", "proposed": "accent", "deferred": "warning", "rejected": "stopped"} %}
+<ul class="record-list" role="list">
     {% for result in search_results %}
-    <li class="search-result">
-        <a href="/projects/{{ result.project_id }}">{{ result.display_name | default(result.civic_address_normalized, true) }}</a>
-        <span>{{ result.municipality_name | default("", true) }}</span>
+    <li class="record">
+        <div class="record__main">
+            <a class="record__title" href="/projects/{{ result.project_id }}">{{ result.display_name | default(result.civic_address_normalized, true) }}</a>
+            <div class="record__detail">
+                <span>{{ result.municipality_name | default("", true) }}</span>
+                {% if result.latest_meeting_date %}
+                <span class="search-result-meeting-date">{{ meeting_date_label | default("Meeting:", true) }} {{ result.latest_meeting_date }}</span>
+                {% endif %}
+                {% if result.detection_sentence %}
+                <p class="search-result-detection">{{ result.detection_sentence }}</p>
+                {% endif %}
+            </div>
+        </div>
         {% set status = result.normalized_status | default("", true) %}
-        <span class="status-indicator{% if status %} status-indicator--{{ status }}{% endif %}">{{ status }}</span>
-        {% if result.source_language == "en" %}<span class="result-lang-badge">[EN]</span>
-        {%- elif result.source_language == "fr" %}<span class="result-lang-badge">[FR]</span>{% endif %}
-        {% if result.latest_meeting_date %}
-        <span class="search-result-meeting-date">{{ meeting_date_label | default("Meeting:", true) }} {{ result.latest_meeting_date }}</span>
-        {% endif %}
-        {% if result.detection_sentence %}
-        <p class="search-result-detection">{{ result.detection_sentence }}</p>
+        {% if status or result.source_language in ["en", "fr"] %}
+        <div class="record__aside">
+            {% if status %}<span class="status-tag{% if status_tones[status] %} status-tag--{{ status_tones[status] }}{% endif %}">{{ status | capitalize }}</span>{% endif %}
+            {% if result.source_language == "en" %}<span class="status-tag">[EN]</span>
+            {%- elif result.source_language == "fr" %}<span class="status-tag">[FR]</span>{% endif %}
+        </div>
         {% endif %}
     </li>
     {% endfor %}
 </ul>
 <nav class="search-pagination" aria-label="Search results pages">
     {% if current_page | default(0) > 1 %}
-    <a href="{{ prev_page_href }}" class="search-pagination-prev">{{ pagination_previous_label | default("Previous", true) }}</a>
+    <a href="{{ prev_page_href }}" class="btn btn--outline" rel="prev">{{ pagination_previous_label | default("Previous", true) }}</a>
     {% endif %}
     {% if current_page %}
     <span class="search-pagination-current">{{ current_page }}</span>
     {% endif %}
     {% if has_more | default(false) %}
     <a href="{{ next_page_href }}"
-       class="search-pagination-next"
+       class="btn btn--outline" rel="next"
        hx-get="{{ next_page_href }}"
        hx-trigger="revealed"
        hx-indicator="next .search-loading-more"

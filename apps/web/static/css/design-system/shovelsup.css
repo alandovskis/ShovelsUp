@@ -58,6 +58,13 @@
   --nav-current-edge: var(--accent);
 }
 
+/* The shared status tag (forge.css), ShovelsUp's way: square, as on a civic record, with its own green. */
+:root[data-brand='shovelsup'] {
+  --tag-radius: var(--radius);
+  --tag-good-bg: color-mix(in srgb, var(--color-success) 14%, var(--surface));
+  --tag-good-line: var(--color-success);
+}
+
 /* The shared loader (forge.css), ShovelsUp's way: a shovel lifting earth onto a heap. Orange only marks the earth being
    moved. Square and flat, a site sign rather than a cartoon. A design guess, not from the app. */
 :root[data-brand='shovelsup'] {

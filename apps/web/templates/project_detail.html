@@ -22,7 +22,7 @@
     <div class="project-title-row">
         <h1 id="project-title">{% if civic_address is defined and civic_address %}{{ civic_address }}{% else %}{{ page_title | default("Project details", true) }}{% endif %}</h1>
         {% if project_type is defined and project_type %}
-        <span id="project-type" class="project-type-badge">{{ project_type }}</span>
+        <span id="project-type" class="status-tag">{{ project_type | capitalize }}</span>
         {% endif %}
     </div>
 
@@ -48,35 +48,31 @@
     {% endif %}
 
     <div class="project-detail-fields">
-    {% if project_name is defined and project_name %}
-    <p id="project-name">{{ project_name_label | default("Project name: ", true) }}{{ project_name }}</p>
-    {% endif %}
-
-    {% if category_label is defined and category_label %}
-    <p id="project-category">{{ category_label_heading | default("Category: ", true) }}{{ category_label }}</p>
-    {% endif %}
-
-    {% if reference_number is defined and reference_number %}
-    <p id="project-reference-number">{{ reference_number_label | default("Reference number: ", true) }}{{ reference_number }}</p>
-    {% endif %}
-
-    {% if scale_units is defined and scale_units %}
-    <p id="project-scale-units">{{ scale_units_label | default("Units: ", true) }}{{ scale_units }}</p>
-    {% endif %}
-
-    {% if scale_gfa_sqm is defined and scale_gfa_sqm %}
-    <p id="project-scale-gfa">{{ scale_gfa_label | default("Floor area (m²): ", true) }}{{ scale_gfa_sqm }}</p>
-    {% endif %}
-
-    {% if scale_storeys is defined and scale_storeys %}
-    <p id="project-scale-storeys">{{ scale_storeys_label | default("Storeys: ", true) }}{{ scale_storeys }}</p>
-    {% endif %}
+    <dl class="fact-list">
+        {% if project_name is defined and project_name %}
+        <div class="fact-list__item" id="project-name"><dt>{{ project_name_label | default("Project name", true) }}</dt><dd>{{ project_name }}</dd></div>
+        {% endif %}
+        {% if category_label is defined and category_label %}
+        <div class="fact-list__item" id="project-category"><dt>{{ category_label_heading | default("Category", true) }}</dt><dd>{{ category_label }}</dd></div>
+        {% endif %}
+        {% if reference_number is defined and reference_number %}
+        <div class="fact-list__item" id="project-reference-number"><dt>{{ reference_number_label | default("Reference number", true) }}</dt><dd>{{ reference_number }}</dd></div>
+        {% endif %}
+        {% if scale_units is defined and scale_units %}
+        <div class="fact-list__item" id="project-scale-units"><dt>{{ scale_units_label | default("Units", true) }}</dt><dd>{{ scale_units }}</dd></div>
+        {% endif %}
+        {% if scale_gfa_sqm is defined and scale_gfa_sqm %}
+        <div class="fact-list__item" id="project-scale-gfa"><dt>{{ scale_gfa_label | default("Floor area (m²)", true) }}</dt><dd>{{ scale_gfa_sqm }}</dd></div>
+        {% endif %}
+        {% if scale_storeys is defined and scale_storeys %}
+        <div class="fact-list__item" id="project-scale-storeys"><dt>{{ scale_storeys_label | default("Storeys", true) }}</dt><dd>{{ scale_storeys }}</dd></div>
+        {% endif %}
+        <div class="fact-list__item" id="confidence-notice"><dt>{{ confidence_notice_label | default("Confidence level", true) }}</dt><dd>{{ confidence_level | default(confidence_unassessed_fallback | default("not yet assessed", true), true) }}</dd></div>
+    </dl>
 
     {% if description is defined and description %}
     <p id="project-description">{{ description }}</p>
     {% endif %}
-
-    <p id="confidence-notice">{{ confidence_notice_label | default("Confidence level: ", true) }}{{ confidence_level | default(confidence_unassessed_fallback | default("not yet assessed", true), true) }}</p>
 
     {% if description_language_diverges is defined and description_language_diverges %}
     <p id="description-language-notice">{{ description_language_notice | default("This description is sourced from a document in a different language than this page.", true) }}</p>
@@ -122,11 +118,11 @@
             {% elif timeline_loading | default(false) %}
             {% with loader_label = timeline_loading_label | default("Loading timeline…", true) %}{% include "loader.html" %}{% endwith %}
             {% elif timeline_events is defined and timeline_events | length > 0 %}
-            <ol class="timeline-events">
+            <ol class="event-list" role="list">
                 {% for event in timeline_events %}
-                <li class="timeline-event">
-                    <time datetime="{{ event.event_date }}">{{ event.event_date }}</time>
-                    <span>{{ event.normalized_status | default(status_update_fallback | default("Update recorded", true), true) }}</span>
+                <li class="event-list__item">
+                    <time class="event-list__date" datetime="{{ event.event_date }}">{{ event.event_date }}</time>
+                    <div>{{ event.normalized_status | default(status_update_fallback | default("Update recorded", true), true) }}</div>
                 </li>
                 {% endfor %}
             </ol>

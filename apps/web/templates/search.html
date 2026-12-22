@@ -27,7 +27,7 @@
     <button
         type="button"
         id="filter-sheet-trigger"
-        class="filter-sheet-trigger"
+        class="btn btn--outline filter-sheet-trigger"
         aria-controls="filter-sheet"
         aria-expanded="false"
     >{{ filter_sheet_open_label | default("Filters", true) }}</button>
@@ -38,7 +38,7 @@
             <button
                 type="button"
                 id="filter-sheet-close"
-                class="filter-sheet-close"
+                class="btn btn--quiet btn--icon"
                 aria-label="{{ filter_sheet_close_label | default('Close filters', true) }}"
             >&times;</button>
         </div>
@@ -78,22 +78,22 @@
                 <input class="form-field__control" type="date" id="search-date-to" name="date_to" value="{{ date_to_value | default('', true) }}">
             </div>
 
-            <button type="submit" class="search-filter-submit">{{ submit_label | default("Search", true) }}</button>
+            <button type="submit" class="btn btn--primary search-filter-submit">{{ submit_label | default("Search", true) }}</button>
         </form>
     </div>
 
     {% if category_chips %}
-    <div class="category-chip-row" role="group" aria-label="{{ category_filter_label | default('Filter by category', true) }}">
-        <a href="{{ category_all_href }}" class="category-chip{% if not selected_category %} category-chip-selected{% endif %}"{% if not selected_category %} aria-current="true"{% endif %} hx-get="{{ category_all_href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ category_all_option | default("All categories", true) }}</a>
+    <div class="choice-switch choice-switch--pills" id="category-choices" role="group" aria-label="{{ category_filter_label | default('Filter by category', true) }}">
+        <a href="{{ category_all_href }}" class="choice-switch__choice"{% if not selected_category %} aria-current="true"{% endif %} hx-get="{{ category_all_href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ category_all_option | default("All categories", true) }}</a>
         {% for chip in category_chips %}
-        <a href="{{ chip.href }}" class="category-chip{% if chip.selected %} category-chip-selected{% endif %}"{% if chip.selected %} aria-current="true"{% endif %} hx-get="{{ chip.href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ chip.label }}</a>
+        <a href="{{ chip.href }}" class="choice-switch__choice"{% if chip.selected %} aria-current="true"{% endif %} hx-get="{{ chip.href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ chip.label }}</a>
         {% endfor %}
     </div>
     {% endif %}
 
-    <div class="sort-toggle-row" role="group" aria-label="{{ sort_filter_label | default('Sort results', true) }}">
-        <a href="{{ sort_relevance_href }}" class="sort-toggle{% if active_sort != 'date' %} sort-toggle-selected{% endif %}"{% if active_sort != 'date' %} aria-current="true"{% endif %} hx-get="{{ sort_relevance_href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ sort_relevance_label | default("Relevance", true) }}</a>
-        <a href="{{ sort_date_href }}" class="sort-toggle{% if active_sort == 'date' %} sort-toggle-selected{% endif %}"{% if active_sort == 'date' %} aria-current="true"{% endif %} hx-get="{{ sort_date_href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ sort_date_label | default("Meeting date", true) }}</a>
+    <div class="choice-switch" id="sort-choices" role="group" aria-label="{{ sort_filter_label | default('Sort results', true) }}">
+        <a href="{{ sort_relevance_href }}" class="choice-switch__choice"{% if active_sort != 'date' %} aria-current="true"{% endif %} hx-get="{{ sort_relevance_href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ sort_relevance_label | default("Relevance", true) }}</a>
+        <a href="{{ sort_date_href }}" class="choice-switch__choice"{% if active_sort == 'date' %} aria-current="true"{% endif %} hx-get="{{ sort_date_href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ sort_date_label | default("Meeting date", true) }}</a>
     </div>
 
     {% if date_filter_chip_label %}

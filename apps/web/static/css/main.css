@@ -344,7 +344,7 @@ shovels-header {
    (the form renders inline exactly as before, unconditionally visible) —
    `.filter-sheet-trigger`/`.filter-sheet-header` only become relevant once
    the 640px media query below turns the form into a collapsible panel. */
-.filter-sheet-trigger {
+.search-page > .filter-sheet-trigger {
     display: none;
 }
 
@@ -357,25 +357,19 @@ shovels-header {
     flex: 1 1 220px;
 }
 
+/* The buttons, choice switches, records and tags on this page are the design system's; only their place is set here. */
 .search-filter-submit {
     flex: 0 0 auto;
-    height: var(--field-height);
-    padding: 0 1.5rem;
-    color: var(--accent-ink);
-    background: var(--color-primary);
-    border: 0;
-    border-radius: var(--radius);
-    font-weight: 760;
-    cursor: pointer;
-    transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
-.search-filter-submit:hover,
-.search-filter-submit:focus-visible {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px color-mix(in srgb, var(--color-primary) 30%, transparent);
-    outline: 2px solid var(--color-text);
-    outline-offset: 2px;
+.search-page > .choice-switch {
+    display: flex;
+    width: fit-content;
+    margin-top: 1rem;
+}
+
+.search-pagination [rel="next"] {
+    margin-left: auto;
 }
 
 #lang-toggle-link {
@@ -390,19 +384,15 @@ shovels-header {
     text-decoration: underline;
 }
 
-.search-results-list {
-    list-style: none;
-    margin: 1rem 0 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+.search-page .record-list {
+    margin-top: 1rem;
 }
 
 /* The design system's loader, shown while htmx fetches results (htmx puts .htmx-request on the hx-indicator element).
    It waits 200ms so a fast answer does not flash it, and it lies over the old results so nothing moves. */
 .search-results-region {
     position: relative;
+    margin-top: 1rem;
 }
 
 .search-loading {
@@ -436,44 +426,14 @@ shovels-header {
     display: block;
 }
 
-/* Review queue: layout only. Tabs, fields, buttons, notices, the empty state and the confirm question are the design system's. */
+/* Review queue: layout only. Records, tabs, tags, fields, buttons, notices, the empty state and the confirm question are
+   the design system's. */
 .review-queue [hidden] {
     display: none;
 }
 
 .review-queue .tab-list {
     margin: 1rem 0;
-}
-
-.review-candidates-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    list-style: none;
-}
-
-.review-candidate {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1rem;
-    padding: 1rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius);
-}
-
-.candidate-due-at {
-    color: var(--color-text-muted);
-}
-
-.candidate-overdue {
-    color: var(--danger);
-    font-weight: 700;
-}
-
-.candidate-actions,
-.review-candidate .confirm {
-    flex: 1 0 100%;
 }
 
 .candidate-actions {
@@ -510,6 +470,10 @@ shovels-header {
     border-radius: var(--radius);
 }
 
+#project-timeline {
+    margin-top: 1rem;
+}
+
 .project-detail-fields p {
     max-width: 100%;
     overflow-wrap: break-word;
@@ -521,7 +485,6 @@ shovels-header {
     font-size: 1.05rem;
 }
 
-#confidence-notice,
 #description-language-notice {
     color: var(--color-text-muted);
     font-size: 0.85rem;
@@ -632,7 +595,11 @@ shovels-header {
     .hero-footer span:nth-last-child(-n+3) { display: none; }
     .search-filter-bar { flex-direction: column; align-items: stretch; }
     .search-filter-bar .form-field { flex: none; }
-    .search-filter-submit { width: 100%; justify-content: center; }
+    .search-filter-submit { width: 100%; }
+    /* Two choices stay on one line in French at 320px. */
+    #sort-choices { width: 100%; }
+    #sort-choices .choice-switch__choice { flex: 1 1 auto; padding: 0 0.5rem; }
+    .search-pagination [rel] { flex: 1 1 auto; margin-left: 0; }
 
     /* IMP-REQ-011-04: below 640px, the filter form collapses behind a
        trigger button into a non-modal, collapsible sheet (no backdrop, no
@@ -641,27 +608,10 @@ shovels-header {
        default (which also removes it from the accessibility tree, so no
        separate `aria-hidden` bookkeeping is needed); `.filter-sheet-open`
        (toggled by `static/js/filter-sheet.js`) reveals it. */
-    .filter-sheet-trigger {
+    .search-page > .filter-sheet-trigger {
         display: flex;
-        align-items: center;
-        justify-content: center;
         width: 100%;
-        height: 46px;
         margin-top: 1rem;
-        padding: 0 1.5rem;
-        color: var(--color-text);
-        background: var(--color-surface);
-        border: 1px solid var(--color-line);
-        border-radius: var(--radius);
-        font-weight: 760;
-        cursor: pointer;
-    }
-
-    .filter-sheet-trigger:hover,
-    .filter-sheet-trigger:focus-visible {
-        border-color: var(--color-primary);
-        outline: 2px solid var(--color-text);
-        outline-offset: 2px;
     }
 
     .filter-sheet {
@@ -695,26 +645,6 @@ shovels-header {
         text-transform: uppercase;
     }
 
-    .filter-sheet-close {
-        width: 32px;
-        height: 32px;
-        display: grid;
-        place-items: center;
-        color: var(--color-text);
-        background: var(--color-surface);
-        border: 1px solid var(--color-line);
-        border-radius: 50%;
-        font-size: 1.1rem;
-        line-height: 1;
-        cursor: pointer;
-    }
-
-    .filter-sheet-close:hover,
-    .filter-sheet-close:focus-visible {
-        border-color: var(--color-primary);
-        outline: 2px solid var(--color-text);
-        outline-offset: 2px;
-    }
     .project-detail-fields {
         max-width: 100%;
         margin: 1rem 0 1.5rem;
