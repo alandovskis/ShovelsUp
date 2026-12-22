@@ -352,38 +352,14 @@ shovels-header {
     display: none;
 }
 
-.search-filter-field {
-    display: flex;
-    flex-direction: column;
+/* The fields themselves are the design system's .form-field; only their place in the bar is set here. */
+.search-filter-bar .form-field {
     flex: 1 1 220px;
-    min-width: 0;
-}
-
-.search-filter-field label {
-    margin: 0 0 0.4rem 0.1rem;
-    font-size: 0.73rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-text);
-}
-
-.search-filter-field input,
-.search-filter-field select {
-    height: 46px;
-    min-width: 0;
-    padding: 0 0.85rem;
-    color: var(--color-text);
-    background: var(--color-surface);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius);
-    font-family: var(--font-sans);
-    font-size: 1rem;
 }
 
 .search-filter-submit {
     flex: 0 0 auto;
-    height: 46px;
+    height: var(--field-height);
     padding: 0 1.5rem;
     color: var(--accent-ink);
     background: var(--color-primary);
@@ -458,6 +434,78 @@ shovels-header {
 
 .search-loading-more.htmx-request {
     display: block;
+}
+
+/* Review queue: layout only. Fields, buttons, notices, the empty state and the confirm question are the design system's. */
+.review-queue [hidden] {
+    display: none;
+}
+
+.review-queue-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: 1rem 0;
+    list-style: none;
+}
+
+.review-queue-tabs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch);
+}
+
+.review-queue-tabs a[aria-selected="true"] {
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+.review-candidates-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    list-style: none;
+}
+
+.review-candidate {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    padding: 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+}
+
+.candidate-due-at {
+    color: var(--color-text-muted);
+}
+
+.candidate-overdue {
+    color: var(--danger);
+    font-weight: 700;
+}
+
+.candidate-actions,
+.review-candidate .confirm {
+    flex: 1 0 100%;
+}
+
+.candidate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.candidate-actions .form-field {
+    flex: 1 1 18rem;
+    max-width: 26rem;
+}
+
+.candidate-buttons {
+    display: flex;
+    gap: 0.5rem;
 }
 
 /* Project detail: description, confidence, source-document fields
@@ -622,6 +670,7 @@ shovels-header {
     .hero-footer { width: min(100% - 2rem, 1320px); overflow: hidden; gap: 1.4rem; }
     .hero-footer span:nth-last-child(-n+3) { display: none; }
     .search-filter-bar { flex-direction: column; align-items: stretch; }
+    .search-filter-bar .form-field { flex: none; }
     .search-filter-submit { width: 100%; justify-content: center; }
 
     /* IMP-REQ-011-04: below 640px, the filter form collapses behind a

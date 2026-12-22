@@ -59,7 +59,7 @@ test('zero-results empty state is readable and shell-wrapped at 320px', async ({
 test('fault-injected 503 search error state is shell-wrapped and readable at 320px', async ({ page }) => {
   const response = await page.goto('/projects?q=fault&force_fault=503');
   expect(response?.status()).toBe(503);
-  await expect(page.locator('.search-error')).toBeVisible();
+  await expect(page.locator('#search-results .notice--error')).toBeVisible();
 });
 
 // IMP-REQ-011-06: the project-detail page's timeline/citation/description

@@ -1,11 +1,15 @@
-<h2 class="search-empty-heading">{{ empty_state_heading | default("No matches for your search", true) }}</h2>
-<p class="search-empty-body">{{ empty_state_body | default("Try adjusting your filters below, or explore these suggestions.", true) }}</p>
-<ul class="search-empty-suggestions">
-    {% for suggestion in empty_state_suggestions | default([], true) %}
-    <li class="search-empty-suggestion">{{ suggestion }}</li>
-    {% endfor %}
-</ul>
-<div class="search-empty-actions">
-    <a class="search-empty-action" href="/projects">{{ empty_state_clear_filters_label | default("Clear filters", true) }}</a>
-    <a class="search-empty-action" href="/">{{ empty_state_browse_all_label | default("Browse all projects", true) }}</a>
+<div class="empty-state">
+    <h2 class="empty-state__heading">{{ empty_state_heading | default("No matches for your search", true) }}</h2>
+    <p class="search-empty">{{ municipality_empty_message or empty_message | default("No projects match your search.", true) }}</p>
+    <p class="search-empty-guidance">{{ empty_guidance | default("Try broadening your search: use a more general keyword, or double-check the spelling of the address or municipality.", true) }}</p>
+    <p>{{ empty_state_body | default("Try adjusting your filters below, or explore these suggestions.", true) }}</p>
+    <ul class="search-empty-suggestions">
+        {% for suggestion in empty_state_suggestions | default([], true) %}
+        <li class="search-empty-suggestion">{{ suggestion }}</li>
+        {% endfor %}
+    </ul>
+    <div class="empty-state__actions">
+        <a class="btn btn--secondary" href="/projects">{{ empty_state_clear_filters_label | default("Clear filters", true) }}</a>
+        <a class="btn btn--secondary" href="/">{{ empty_state_browse_all_label | default("Browse all projects", true) }}</a>
+    </div>
 </div>

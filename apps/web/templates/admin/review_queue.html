@@ -3,11 +3,14 @@
 {% block title %}{{ page_title | default("Review queue", true) }} | ShovelsUp{% endblock %}
 
 {% block content %}
-<section class="review-queue" aria-labelledby="review-queue-heading" data-confirm-label="{{ confirm_label | default('Confirm', true) }}" data-reject-label="{{ reject_label | default('Reject', true) }}">
-    <h1 id="review-queue-heading">{{ heading | default("Human review queue", true) }}</h1>
+<section class="review-queue" aria-labelledby="review-queue-heading" data-confirm-label="{{ confirm_label | default('Confirm', true) }}" data-reject-label="{{ reject_label | default('Reject', true) }}" data-project-id-error="{{ project_id_error | default('Enter the full project ID.', true) }}">
+    <h1 id="review-queue-heading" tabindex="-1">{{ heading | default("Human review queue", true) }}</h1>
 
-    <div id="stale-conflict-banner" class="stale-conflict-banner" role="alert" hidden>
-        <p>{{ stale_conflict_message | default("This candidate has changed since it was loaded. Refresh and try again.", true) }}</p>
+    <div id="stale-conflict-banner" class="notice notice--error" role="alert" hidden>
+        <div class="notice__body">{{ stale_conflict_message | default("This candidate has changed since it was loaded. Refresh and try again.", true) }}</div>
+    </div>
+    <div id="save-error-banner" class="notice notice--error" role="alert" hidden>
+        <div class="notice__body">{{ save_error_message | default("That decision could not be saved. Try again.", true) }}</div>
     </div>
 
     <nav aria-label="Review queue status tabs">
@@ -48,20 +51,30 @@
                 {% endif %}
                 {% if active_tab | default('open', true) == 'open' %}
                 <form class="candidate-actions" data-candidate-id="{{ candidate.id }}" data-version="{{ candidate.version }}">
-                    <label>
-                        Project ID
-                        <input type="text" class="candidate-project-id" name="project_id" required>
-                    </label>
-                    <button type="button" class="candidate-confirm" data-action="confirm">{{ confirm_label | default("Confirm", true) }}</button>
-                    <button type="button" class="candidate-reject" data-action="reject">{{ reject_label | default("Reject", true) }}</button>
+                    <div class="form-field">
+                        <label class="form-field__label" for="project-id-{{ candidate.id }}">{{ project_id_label | default("Project ID", true) }}</label>
+                        <input class="form-field__control candidate-project-id" type="text" id="project-id-{{ candidate.id }}" name="project_id" autocomplete="off" spellcheck="false" required>
+                        <p class="form-field__error" id="project-id-error-{{ candidate.id }}" aria-live="polite"></p>
+                    </div>
+                    <div class="candidate-buttons">
+                        <button type="button" class="btn btn--primary" data-action="confirm">{{ confirm_label | default("Confirm", true) }}</button>
+                        <button type="button" class="btn btn--danger" data-ask="reject">{{ reject_label | default("Reject", true) }}</button>
+                    </div>
                 </form>
+                <div class="confirm" role="group" aria-labelledby="reject-question-{{ candidate.id }}" aria-describedby="reject-effect-{{ candidate.id }}" hidden>
+                    <p id="reject-question-{{ candidate.id }}"><strong>{{ reject_question | default("Reject this candidate?", true) }}</strong></p>
+                    <p id="reject-effect-{{ candidate.id }}">{{ reject_effect | default("Its mention stays out of every project. You can’t undo this here.", true) }}</p>
+                    <div class="confirm__actions">
+                        <button type="button" class="btn btn--secondary" data-answer="no">{{ reject_keep_label | default("Keep it", true) }}</button>
+                        <button type="button" class="btn btn--danger" data-action="reject">{{ reject_label | default("Reject", true) }}</button>
+                    </div>
+                </div>
                 {% endif %}
             </li>
             {% endfor %}
         </ul>
-        {% else %}
-        <p class="review-candidates-empty">{{ empty_message | default("No candidates in this tab.", true) }}</p>
         {% endif %}
+        <div class="empty-state" id="review-queue-empty"{% if candidates is defined and candidates | length > 0 %} hidden{% endif %}><p>{{ empty_message | default("No candidates in this tab.", true) }}</p></div>
     </div>
 </section>
 <script src="/static/js/review_queue.js" defer></script>

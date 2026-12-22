@@ -25,6 +25,9 @@ confirmed/rejected it, or the candidate moved on) returns `409 Conflict`
 with no changes made — re-`GET` the candidate to see its current state
 before retrying.
 
+On the `/admin/review_queue` page, Reject asks for confirmation first, because
+no route reopens a rejected candidate. The JSON route rejects at once.
+
 ## SLA sweep (overdue metric)
 
 `jobs::sla_sweep::compute_overdue_metric` reports how many `open`

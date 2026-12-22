@@ -2412,7 +2412,7 @@ async fn tc_009_5_invalid_sort_value_rejected_before_query(pool: PgPool) {
 /// `empty_message` string — a distinct headline element and body text.
 ///
 /// Target markup contract (documented here for Loop B to implement):
-/// `<h2 class="search-empty-heading">` + `<p class="search-empty-body">`,
+/// `<h2 class="empty-state__heading">` + a body paragraph,
 /// alongside (not replacing) today's `<p class="search-empty">`. Currently
 /// fails: `templates/projects.html`'s empty branch only renders
 /// `<p class="search-empty">{{ empty_message }}</p>` — no heading element,
@@ -2441,16 +2441,12 @@ async fn tc_012_1_zero_results_renders_headline_and_body(pool: PgPool) {
     let html = String::from_utf8(body.to_vec()).unwrap();
 
     assert!(
-        html.contains("class=\"search-empty-heading\""),
+        html.contains("class=\"empty-state__heading\""),
         "expected a distinct empty-state headline element, got: {html}"
     );
     assert!(
         html.contains("No matches for your search"),
         "expected the target English empty-state headline text, got: {html}"
-    );
-    assert!(
-        html.contains("class=\"search-empty-body\""),
-        "expected a distinct empty-state body element, got: {html}"
     );
     assert!(
         html.contains("Try adjusting your filters below, or explore these suggestions."),
@@ -2584,17 +2580,17 @@ async fn tc_012_4_two_action_links_resolve_to_working_routes(pool: PgPool) {
         .to_bytes();
     let html = String::from_utf8(body.to_vec()).unwrap();
 
-    let action_link_count = html.matches("class=\"search-empty-action\"").count();
+    let action_link_count = html.matches("class=\"btn btn--secondary\"").count();
     assert_eq!(
         action_link_count, 2,
         "expected exactly 2 action links, got {action_link_count} in: {html}"
     );
     assert!(
-        html.contains("class=\"search-empty-action\" href=\"/projects\""),
+        html.contains("class=\"btn btn--secondary\" href=\"/projects\""),
         "expected a 'clear filters' action link targeting /projects, got: {html}"
     );
     assert!(
-        html.contains("class=\"search-empty-action\" href=\"/\""),
+        html.contains("class=\"btn btn--secondary\" href=\"/\""),
         "expected a 'browse all projects' action link targeting /, got: {html}"
     );
 
@@ -2664,7 +2660,7 @@ async fn tc_012_5_error_state_and_empty_state_are_mutually_exclusive(pool: PgPoo
     let html = String::from_utf8(body.to_vec()).unwrap();
 
     assert!(
-        html.contains("class=\"search-error\""),
+        html.contains("class=\"notice notice--error\""),
         "expected today's distinct error-state markup to render on DB failure, got: {html}"
     );
     assert!(
@@ -3461,7 +3457,7 @@ async fn imp_req_001_08_db_error_omits_count_header(pool: PgPool) {
     let html = String::from_utf8(body.to_vec()).unwrap();
 
     assert!(
-        html.contains("class=\"search-error\""),
+        html.contains("class=\"notice notice--error\""),
         "expected the error-state markup to render on DB failure, got: {html}"
     );
     assert!(
@@ -3589,7 +3585,8 @@ fn imp_req_001_10_search_page_meets_basic_accessibility_requirements() {
         .unwrap();
 
     assert!(
-        html.contains(r#"<label for="search-q">"#) && html.contains(r#"id="search-q""#),
+        html.contains(r#"<label class="form-field__label" for="search-q">"#)
+            && html.contains(r#"id="search-q""#),
         "search input must have a <label for> matching its id, got: {html}"
     );
     assert!(
@@ -3671,7 +3668,7 @@ fn imp_req_002_10_municipality_select_meets_basic_accessibility_requirements() {
         .unwrap();
 
     assert!(
-        html.contains(r#"<label for="search-municipality-slug">"#)
+        html.contains(r#"<label class="form-field__label" for="search-municipality-slug">"#)
             && html.contains(r#"id="search-municipality-slug""#),
         "municipality select must have a <label for> matching its id, got: {html}"
     );
@@ -3746,7 +3743,7 @@ async fn imp_req_002_06_search_form_has_municipality_select_with_preserved_selec
     let html = String::from_utf8(body.to_vec()).unwrap();
 
     assert!(
-        html.contains(r#"<select id="search-municipality-slug" name="municipality_slug">"#),
+        html.contains(r#"<select class="form-field__control" id="search-municipality-slug" name="municipality_slug">"#),
         "expected the municipality select control to render, got: {html}"
     );
     assert!(
@@ -3812,7 +3809,7 @@ async fn imp_req_002_06_search_form_has_municipality_select_with_preserved_selec
 
 /// IMP-REQ-002-07: the search form wraps its input/select/submit controls in
 /// a `.search-filter-bar` layout (each field further wrapped in
-/// `.search-filter-field`, and the submit button carrying
+/// the design system's `.form-field`, and the submit button carrying
 /// `.search-filter-submit`) so the municipality `<select>` added in
 /// IMP-REQ-002-06 sits alongside the existing controls without overflowing,
 /// per the CSS rules in `static/css/main.css`. This is a static-HTML
@@ -3845,11 +3842,11 @@ async fn imp_req_002_07_search_form_has_responsive_filter_bar_wrapper(pool: PgPo
         "expected the search form itself to carry the search-filter-bar wrapper class, got: {html}"
     );
     assert_eq!(
-        html.matches(r#"class="search-filter-field""#).count(),
+        html.matches(r#"class="form-field""#).count(),
         5,
         "expected the address input, municipality select, date-preset select, \
          and date_from/date_to inputs to each be wrapped in a \
-         search-filter-field container (IMP-REQ-007-09 added the date-filter \
+         form-field container (IMP-REQ-007-09 added the date-filter \
          fields alongside the pre-existing address/municipality ones), got: {html}"
     );
     assert!(
@@ -4766,7 +4763,9 @@ async fn imp_req_007_09_10_date_preset_control_reflects_query_string_state(pool:
         .to_bytes();
     let html = String::from_utf8(body.to_vec()).unwrap();
     assert!(
-        html.contains(r#"<select id="search-date-preset" name="date_preset">"#),
+        html.contains(
+            r#"<select class="form-field__control" id="search-date-preset" name="date_preset">"#
+        ),
         "expected the date-preset select control to render, got: {html}"
     );
     assert!(
@@ -4774,11 +4773,11 @@ async fn imp_req_007_09_10_date_preset_control_reflects_query_string_state(pool:
         "expected 'Any time' selected with no date params present, got: {html}"
     );
     assert!(
-        html.contains(r#"<input type="date" id="search-date-from" name="date_from" value="">"#),
+        html.contains(r#"<input class="form-field__control" type="date" id="search-date-from" name="date_from" value="">"#),
         "expected an empty date_from input with no date params present, got: {html}"
     );
     assert!(
-        html.contains(r#"<input type="date" id="search-date-to" name="date_to" value="">"#),
+        html.contains(r#"<input class="form-field__control" type="date" id="search-date-to" name="date_to" value="">"#),
         "expected an empty date_to input with no date params present, got: {html}"
     );
     assert!(
@@ -4833,13 +4832,13 @@ async fn imp_req_007_09_10_date_preset_control_reflects_query_string_state(pool:
     );
     assert!(
         html.contains(
-            r#"<input type="date" id="search-date-from" name="date_from" value="2026-06-01">"#
+            r#"<input class="form-field__control" type="date" id="search-date-from" name="date_from" value="2026-06-01">"#
         ),
         "expected date_from's submitted value to be preserved on the input, got: {html}"
     );
     assert!(
         html.contains(
-            r#"<input type="date" id="search-date-to" name="date_to" value="2026-06-30">"#
+            r#"<input class="form-field__control" type="date" id="search-date-to" name="date_to" value="2026-06-30">"#
         ),
         "expected date_to's submitted value to be preserved on the input, got: {html}"
     );
@@ -4988,17 +4987,18 @@ fn imp_req_007_11_date_filter_controls_meet_basic_accessibility_requirements() {
         .unwrap();
 
     assert!(
-        html.contains(r#"<label for="search-date-preset">"#)
+        html.contains(r#"<label class="form-field__label" for="search-date-preset">"#)
             && html.contains(r#"id="search-date-preset""#),
         "date-preset select must have a <label for> matching its id, got: {html}"
     );
     assert!(
-        html.contains(r#"<label for="search-date-from">"#)
+        html.contains(r#"<label class="form-field__label" for="search-date-from">"#)
             && html.contains(r#"id="search-date-from""#),
         "date_from input must have a <label for> matching its id, got: {html}"
     );
     assert!(
-        html.contains(r#"<label for="search-date-to">"#) && html.contains(r#"id="search-date-to""#),
+        html.contains(r#"<label class="form-field__label" for="search-date-to">"#)
+            && html.contains(r#"id="search-date-to""#),
         "date_to input must have a <label for> matching its id, got: {html}"
     );
     assert!(
