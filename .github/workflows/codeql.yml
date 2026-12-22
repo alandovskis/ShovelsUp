@@ -46,13 +46,14 @@ jobs:
             runner: ubuntu-latest
           - language: swift
             build-mode: manual
-            runner: macos-latest
+            # Intel: arm64 macOS runners were too scarce for the job to start.
+            runner: macos-26-intel
 
     steps:
       - uses: actions/checkout@v6
 
       - if: matrix.language == 'java-kotlin'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: "17"
           distribution: temurin
