@@ -1193,6 +1193,67 @@ async fn tc_004_2_htmx_request_returns_fragment_not_full_page(pool: PgPool) {
     );
 }
 
+/// Picking a category or sort swaps only the results region, so the htmx
+/// response must also send the two switches out of band, showing the choice
+/// now in force and links that keep it. A further page of the same results
+/// (infinite scroll) and a full page must not.
+#[sqlx::test(migrations = "./migrations")]
+async fn htmx_response_refreshes_the_category_and_sort_choices(pool: PgPool) {
+    seed_searchable_project(&pool, "9 rue des choix", "Ville de Choix").await;
+    refresh_public_search_index(&pool).await.unwrap();
+    let app = app(test_state(pool).await);
+
+    let get = |uri: &'static str, htmx: bool| {
+        let app = app.clone();
+        async move {
+            let mut request = Request::builder().uri(uri);
+            if htmx {
+                request = request.header("HX-Request", "true");
+            }
+            let response = app
+                .oneshot(request.body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::OK);
+            let body = http_body_util::BodyExt::collect(response.into_body())
+                .await
+                .unwrap()
+                .to_bytes();
+            String::from_utf8(body.to_vec()).unwrap()
+        }
+    };
+
+    let html = get("/projects?q=choix&category=residential&sort=date", true).await;
+    for id in ["category-choices", "sort-choices"] {
+        assert!(
+            html.contains(&format!(r#"id="{id}" hx-swap-oob="true""#)),
+            "expected #{id} to be sent out of band, got: {html}"
+        );
+    }
+    let current: Vec<&str> = html
+        .split("<a id=\"")
+        .skip(1)
+        .filter(|link| link.split('>').next().unwrap().contains("aria-current"))
+        .map(|link| link.split('"').next().unwrap())
+        .collect();
+    assert_eq!(current, ["category-residential", "sort-date"], "{html}");
+    let relevance = html.split(r#"id="sort-relevance""#).nth(1).unwrap();
+    assert!(
+        relevance
+            .split('>')
+            .next()
+            .unwrap()
+            .contains("category=residential"),
+        "changing the sort must keep the category, got: {html}"
+    );
+
+    let next_page = get("/projects?q=choix&page=2", true).await;
+    assert!(!next_page.contains("hx-swap-oob"), "{next_page}");
+    let full_page = get("/projects?q=choix&sort=date", false).await;
+    assert!(!full_page.contains("hx-swap-oob"), "{full_page}");
+    assert_eq!(full_page.matches(r#"id="sort-choices""#).count(), 1);
+}
+
 /// TC-004-3: each result should eventually carry a synthesized display name
 /// derived from civic address + project type (e.g. "Demolition — 123 Main
 /// St"), but no such synthesis logic exists yet — `SearchResult::display_name`

@@ -1,3 +1,4 @@
+{% if refresh_choices | default(false) %}{% include "search_choices.html" %}{% endif %}
 {% if search_error | default(false) %}
 <div class="notice notice--error" role="alert">
     <div class="notice__body">{{ search_error_message | default("We couldn’t complete that search.", true) }}</div>
