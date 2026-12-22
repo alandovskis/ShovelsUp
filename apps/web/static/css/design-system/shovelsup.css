@@ -1,5 +1,5 @@
 /* ShovelsUp brand: the web app's reusable components, extracted verbatim from apps/web/static/css/main.css in alandovskis/shovelsup
-   (civic-record cards, status indicators, chips, toggles, pagination, badges). Tokens keep ShovelsUp's own --color-* names and alias the Forge names.
+   (civic-record cards, home page artwork, pagination, the date filter chip). Tokens keep ShovelsUp's own --color-* names and alias the Forge names.
    Rules are nested under the brand so they never leak into other brands. */
 :root[data-brand='shovelsup'] {
   --color-primary: #AF4B04;
@@ -24,7 +24,7 @@
   --text-body: 1rem;
   --text-control: 0.95rem;
   --text-label: 0.75rem;                       /* the eyebrow */
-  --text-small: 0.7rem;                        /* badges */
+  --text-small: 0.7rem;                        /* small keys */
   --weight-display: 800;                       /* guess */
   --weight-title: 700;
   --weight-control: 700;                       /* guess */
@@ -394,76 +394,6 @@
       text-decoration: underline;
   }
   
-  .category-chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-      margin: 1rem 0 0;
-  }
-  
-  .category-chip {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.4rem 0.9rem;
-      color: var(--color-text);
-      background: var(--color-surface);
-      border: 1px solid var(--color-line);
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-decoration: none;
-      transition: transform 160ms ease, box-shadow 160ms ease;
-  }
-  
-  .category-chip:hover,
-  .category-chip:focus-visible {
-      transform: translateY(-1px);
-      outline: 2px solid var(--color-text);
-      outline-offset: 2px;
-  }
-  
-  .category-chip-selected {
-      font-weight: 800;
-      border-width: 2px;
-      border-color: var(--color-primary);
-  }
-  
-  .sort-toggle-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-      margin: 0.75rem 0 0;
-  }
-  
-  .sort-toggle {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.4rem 0.9rem;
-      color: var(--color-text);
-      background: var(--color-surface);
-      border: 1px solid var(--color-line);
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-decoration: none;
-      transition: transform 160ms ease, box-shadow 160ms ease;
-  }
-  
-  .sort-toggle:hover,
-  .sort-toggle:focus-visible {
-      transform: translateY(-1px);
-      outline: 2px solid var(--color-text);
-      outline-offset: 2px;
-  }
-  
-  .sort-toggle-selected {
-      font-weight: 800;
-      border-width: 2px;
-      border-color: var(--color-primary);
-  }
-  
   .search-result-meeting-date {
       color: var(--color-text-muted);
       font-size: 0.8rem;
@@ -480,73 +410,6 @@
       text-align: right;
   }
   
-  .search-result {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.85rem 1rem;
-      border: 1px solid var(--color-line);
-      border-radius: var(--radius);
-      background: var(--color-surface);
-  }
-  
-  .result-lang-badge {
-      margin-left: auto;
-      padding: 0.15rem 0.5rem;
-      border-radius: var(--radius);
-      background: var(--color-line);
-      color: var(--color-text-muted);
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-  }
-  
-  .status-indicator {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.15rem 0.55rem;
-      border-radius: var(--radius);
-      border: 1px solid var(--color-line);
-      background: var(--color-surface);
-      color: var(--color-text-muted);
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: capitalize;
-      letter-spacing: 0.02em;
-  }
-  
-  .status-indicator--approved {
-      color: var(--color-success);
-      border-color: var(--color-success);
-      background: color-mix(in srgb, var(--color-success) 12%, var(--color-surface));
-  }
-  
-  .status-indicator--proposed {
-      color: var(--color-primary);
-      border-color: var(--color-primary);
-      background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
-  }
-  
-  .status-indicator--deferred {
-      color: var(--color-text-muted);
-      border-color: var(--color-text-muted);
-      background: color-mix(in srgb, var(--color-text-muted) 10%, var(--color-surface));
-  }
-  
-  .status-indicator--referred {
-      color: var(--color-text);
-      border-color: color-mix(in srgb, var(--color-text) 40%, transparent);
-      background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface));
-  }
-  
-  .status-indicator--rejected {
-      color: color-mix(in srgb, var(--color-primary) 65%, var(--color-text) 35%);
-      border-width: 2px;
-      border-color: color-mix(in srgb, var(--color-primary) 65%, var(--color-text) 35%);
-      background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
-  }
-  
   .search-pagination {
       display: flex;
       align-items: center;
@@ -557,49 +420,10 @@
       border-top: 1px solid var(--color-line);
   }
   
-  .search-pagination-prev,
-  .search-pagination-next {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.5rem 1rem;
-      border: 1px solid var(--color-line);
-      border-radius: var(--radius);
-      background: var(--color-surface);
-      color: var(--color-text);
-      font-weight: 700;
-      font-size: 0.85rem;
-      text-decoration: none;
-  }
-  
-  .search-pagination-prev:hover,
-  .search-pagination-next:hover,
-  .search-pagination-prev:focus-visible,
-  .search-pagination-next:focus-visible {
-      border-color: var(--color-primary);
-      color: var(--color-primary);
-  }
-  
-  .search-pagination-next {
-      margin-left: auto;
-  }
-  
   .search-pagination-current {
       color: var(--color-text-muted);
       font-size: 0.8rem;
       font-weight: 700;
-  }
-  
-  .search-empty-heading {
-      margin: 1.25rem 0 0.35rem;
-      color: var(--color-text);
-      font-size: 1.15rem;
-      font-weight: 800;
-  }
-  
-  .search-empty-body {
-      margin: 0 0 1rem;
-      color: var(--color-text-muted);
-      font-size: 0.95rem;
   }
   
   .search-empty-suggestions {
@@ -623,47 +447,6 @@
       position: absolute;
       left: 0;
       color: var(--color-primary);
-  }
-  
-  .search-empty-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-  }
-  
-  .search-empty-action {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.5rem 1rem;
-      border: 1px solid var(--color-line);
-      border-radius: var(--radius);
-      background: var(--color-surface);
-      color: var(--color-text);
-      font-weight: 700;
-      font-size: 0.85rem;
-      text-decoration: none;
-  }
-  
-  .search-empty-action:hover,
-  .search-empty-action:focus-visible {
-      border-color: var(--color-primary);
-      color: var(--color-primary);
-  }
-  
-  .project-type-badge {
-      display: inline-flex;
-      align-items: center;
-      flex: none;
-      margin-left: auto;
-      padding: 0.15rem 0.55rem;
-      border-radius: var(--radius);
-      border: 1px solid var(--color-primary);
-      background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
-      color: var(--color-primary);
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: capitalize;
-      letter-spacing: 0.02em;
   }
   
   .copy-link-row {
@@ -714,24 +497,10 @@
   .civic-stamp { display: none; }
   .eyebrow { font-size: 0.65rem; }
   .search-pagination { flex-wrap: wrap; justify-content: center; text-align: center; }
-  .search-pagination-prev,
-      .search-pagination-next {
-          flex: 1 1 auto;
-          justify-content: center;
-          margin-left: 0;
-      }
   .search-pagination-current { flex: 0 0 100%; order: -1; }
   .permit-card { left: -4%; top: 23%; width: 96%; }
   .decision-card { right: -5%; bottom: 5%; min-width: 210px; }
-  .search-empty-actions { flex-direction: column; align-items: stretch; }
-  .search-empty-action { justify-content: center; }
-  .category-chip-row { gap: 0.4rem; }
-  .category-chip { padding: 0.35rem 0.75rem; font-size: 0.8rem; }
-  .sort-toggle-row { gap: 0.4rem; }
-  .sort-toggle { padding: 0.35rem 0.75rem; font-size: 0.8rem; }
   .lang-toggle { text-align: left; }
-  .search-result { flex-direction: column; align-items: flex-start; }
-  .result-lang-badge { margin-left: 0; }
   }
 }
 
