@@ -1,0 +1,87 @@
+name: CodeQL
+
+# Replaces GitHub's CodeQL default setup, whose autobuild only looks for a
+# Gradle project at the repository root and so fails on apps/android.
+# Default setup must stay disabled in the repository settings: while it is
+# enabled, GitHub rejects the results this workflow uploads.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "23 7 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            build-mode: none
+            runner: ubuntu-latest
+          - language: javascript-typescript
+            build-mode: none
+            runner: ubuntu-latest
+          - language: rust
+            build-mode: none
+            runner: ubuntu-latest
+          - language: java-kotlin
+            build-mode: manual
+            runner: ubuntu-latest
+          - language: swift
+            build-mode: manual
+            # Intel: arm64 macOS runners were too scarce for the job to start.
+            runner: macos-26-intel
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - if: matrix.language == 'java-kotlin'
+        uses: actions/setup-java@v5
+        with:
+          java-version: "17"
+          distribution: temurin
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      # CodeQL only sees code that is compiled while it watches, so no Gradle
+      # daemon or build cache here.
+      - name: Build Android app
+        if: matrix.language == 'java-kotlin'
+        working-directory: apps/android
+        run: ./gradlew --no-daemon --no-build-cache assembleDebug
+
+      - name: Build iOS app
+        if: matrix.language == 'swift'
+        run: |
+          xcodebuild build \
+            -project apps/ios/ShovelsUp.xcodeproj \
+            -scheme ShovelsUp \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            SKIP_INSTALL=YES
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
