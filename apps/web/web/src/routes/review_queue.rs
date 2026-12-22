@@ -156,6 +156,7 @@ pub async fn reject_review_candidate(
 struct QueueLabels {
     page_title: &'static str,
     heading: &'static str,
+    tabs_label: &'static str,
     tab_open: &'static str,
     tab_confirmed: &'static str,
     tab_rejected: &'static str,
@@ -179,6 +180,7 @@ fn queue_labels(lang: &str) -> QueueLabels {
         "fr" => QueueLabels {
             page_title: "File de révision",
             heading: "File de révision humaine",
+            tabs_label: "Statut",
             tab_open: "Ouvertes",
             tab_confirmed: "Confirmées",
             tab_rejected: "Rejetées",
@@ -201,6 +203,7 @@ fn queue_labels(lang: &str) -> QueueLabels {
         _ => QueueLabels {
             page_title: "Review queue",
             heading: "Human review queue",
+            tabs_label: "Status",
             tab_open: "Open",
             tab_confirmed: "Confirmed",
             tab_rejected: "Rejected",
@@ -257,6 +260,7 @@ pub async fn get_review_queue_page(
             nav_label => labels.nav_label,
             page_title => labels.page_title,
             heading => labels.heading,
+            tabs_label => labels.tabs_label,
             tab_open => labels.tab_open,
             tab_confirmed => labels.tab_confirmed,
             tab_rejected => labels.tab_rejected,

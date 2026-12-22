@@ -936,6 +936,7 @@ struct TimelineLabels {
     document_retrieved_fallback_label: &'static str,
     copy_link_label: &'static str,
     copy_link_copied_label: &'static str,
+    copy_link_failed_label: &'static str,
 }
 
 /// IMP-REQ-013-02: EN/FR labels for the friendly "project not found"-style
@@ -1059,6 +1060,7 @@ fn timeline_labels(lang: &str) -> TimelineLabels {
             document_retrieved_fallback_label: "Document récupéré",
             copy_link_label: "Copier le lien",
             copy_link_copied_label: "Lien copié !",
+            copy_link_failed_label: "Copie impossible. Copiez l’adresse dans la barre d’adresse du navigateur.",
         },
         _ => TimelineLabels {
             page_title: "Project details",
@@ -1076,6 +1078,7 @@ fn timeline_labels(lang: &str) -> TimelineLabels {
             document_retrieved_fallback_label: "Document retrieved",
             copy_link_label: "Copy link",
             copy_link_copied_label: "Copied!",
+            copy_link_failed_label: "Couldn’t copy. Copy the address from your browser’s address bar.",
         },
     }
 }
@@ -1386,6 +1389,7 @@ pub async fn get_project_detail_page(
             scale_storeys_label => field_labels.scale_storeys_label,
             copy_link_label => labels.copy_link_label,
             copy_link_copied_label => labels.copy_link_copied_label,
+            copy_link_failed_label => labels.copy_link_failed_label,
             project_id => id.to_string(),
             cta_heading => cta_labels.heading,
             cta_body => cta_labels.body,
