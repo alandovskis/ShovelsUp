@@ -1898,7 +1898,7 @@ async fn imp_req_008_07_category_chip_row_renders_all_five_categories_with_label
     let html = String::from_utf8(body.to_vec()).unwrap();
 
     assert!(
-        html.contains(r#"class="category-chip-row""#),
+        html.contains(r#"id="category-choices""#),
         "expected the category chip row to render, got: {html}"
     );
     assert!(
@@ -1925,12 +1925,9 @@ async fn imp_req_008_07_category_chip_row_renders_all_five_categories_with_label
     // With no `category` param, the "All categories" chip (not any specific
     // category chip) must be the one marked as the current selection —
     // exactly one `aria-current="true"` in the whole chip row. Scoped to the
-    // category-chip-row markup only, since the sort-toggle-row (IMP-REQ-009)
+    // category-choices markup only, since the sort-choices (IMP-REQ-009)
     // also carries its own independent `aria-current="true"` on the page.
-    let category_chip_row_html = html
-        .split(r#"class="sort-toggle-row""#)
-        .next()
-        .unwrap_or(&html);
+    let category_chip_row_html = html.split(r#"id="sort-choices""#).next().unwrap_or(&html);
     assert_eq!(
         category_chip_row_html
             .matches(r#"aria-current="true""#)
@@ -1941,7 +1938,7 @@ async fn imp_req_008_07_category_chip_row_renders_all_five_categories_with_label
     );
 }
 
-/// IMP-REQ-008-08: `GET /projects`'s own category-chip-row query (distinct
+/// IMP-REQ-008-08: `GET /projects`'s own category-choices query (distinct
 /// from the `GET /categories` facet endpoint TC-008-5 covers) must degrade
 /// gracefully on failure — the same precedent the municipality `<select>`'s
 /// own query already follows (see the doc comment on `get_search_page`'s
@@ -1980,7 +1977,7 @@ async fn imp_req_008_08_search_page_degrades_gracefully_on_categories_query_fail
     let html = String::from_utf8(body.to_vec()).unwrap();
 
     assert!(
-        !html.contains(r#"class="category-chip-row""#),
+        !html.contains(r#"id="category-choices""#),
         "with the categories query failing, `category_chips` must be empty \
          so the template's `{{% if category_chips %}}` guard omits the chip \
          row entirely rather than rendering an empty/broken one, got: {html}"
@@ -1993,8 +1990,8 @@ async fn imp_req_008_08_search_page_degrades_gracefully_on_categories_query_fail
 }
 
 /// IMP-REQ-008-14: the currently-selected category chip is indicated in an
-/// accessible, non-color-only way (`aria-current="true"` plus the
-/// `category-chip-selected` class, not a color-only cue), and every chip's
+/// accessible, non-color-only way (`aria-current="true"`, which the design
+/// system also draws with a 2px edge), and every chip's
 /// link — selected or not — preserves the other active filters (`q`,
 /// `municipality_slug`) already in the query string, matching
 /// `build_lang_toggle_href`/`build_pagination_href`'s own
@@ -2021,13 +2018,10 @@ async fn imp_req_008_14_selected_category_is_accessible_and_chips_preserve_other
     let html = String::from_utf8(body.to_vec()).unwrap();
 
     // Exactly one chip is accessibly marked as current: the commercial one.
-    // Scoped to the category-chip-row markup only, since the
-    // sort-toggle-row (IMP-REQ-009) also carries its own independent
+    // Scoped to the category-choices markup only, since the
+    // sort-choices (IMP-REQ-009) also carries its own independent
     // `aria-current="true"` on the page.
-    let category_chip_row_html = html
-        .split(r#"class="sort-toggle-row""#)
-        .next()
-        .unwrap_or(&html);
+    let category_chip_row_html = html.split(r#"id="sort-choices""#).next().unwrap_or(&html);
     assert_eq!(
         category_chip_row_html
             .matches(r#"aria-current="true""#)
@@ -2037,11 +2031,10 @@ async fn imp_req_008_14_selected_category_is_accessible_and_chips_preserve_other
     );
     assert!(
         html.contains(
-            r#"class="category-chip category-chip-selected" aria-current="true" hx-get="&#x2f;projects?q=demolition&amp;municipality_slug=montreal&amp;category=commercial&amp;lang=en"#
+            r#"class="choice-switch__choice" aria-current="true" hx-get="&#x2f;projects?q=demolition&amp;municipality_slug=montreal&amp;category=commercial&amp;lang=en"#
         ),
-        "expected the selected commercial chip to carry both the \
-         category-chip-selected class AND aria-current=\"true\" (not a \
-         color-only cue), with its href preserving q/municipality_slug, \
+        "expected the selected commercial chip to carry \
+         aria-current=\"true\" (not a color-only cue), with its href preserving q/municipality_slug, \
          got: {html}"
     );
 
@@ -2060,7 +2053,7 @@ async fn imp_req_008_14_selected_category_is_accessible_and_chips_preserve_other
     // The "All categories" chip must NOT be marked as the current selection.
     assert!(
         !html.contains(
-            r#"class="category-chip category-chip-selected" aria-current="true" hx-get="&#x2f;projects?q=demolition&amp;municipality_slug=montreal&amp;lang=en"#
+            r#"class="choice-switch__choice" aria-current="true" hx-get="&#x2f;projects?q=demolition&amp;municipality_slug=montreal&amp;lang=en"#
         ),
         "the 'All categories' chip must not be marked current when a \
          specific category is selected, got: {html}"
@@ -2788,7 +2781,7 @@ async fn imp_req_001_07_lang_badge_omitted_when_source_language_unknown(pool: Pg
         "sanity check that the result actually rendered, got: {html}"
     );
     assert!(
-        !html.contains("result-lang-badge"),
+        !html.contains("[EN]") && !html.contains("[FR]"),
         "no badge markup should render while source_language is None (today's \
          only real case — the column/backfill are IMP-REQ-003-02/03/04's job), \
          got: {html}"
@@ -3594,8 +3587,8 @@ fn imp_req_001_10_search_page_meets_basic_accessibility_requirements() {
         "submit button must carry plain, non-icon-only text, got: {html}"
     );
     assert!(
-        html.contains(r#"<ul class="search-results-list">"#)
-            && html.contains(r#"<li class="search-result">"#),
+        html.contains(r#"<ul class="record-list" role="list">"#)
+            && html.contains(r#"<li class="record">"#),
         "search results must be rendered as a semantic ul/li list, not bare divs, got: {html}"
     );
     assert!(
@@ -3850,7 +3843,7 @@ async fn imp_req_002_07_search_form_has_responsive_filter_bar_wrapper(pool: PgPo
          fields alongside the pre-existing address/municipality ones), got: {html}"
     );
     assert!(
-        html.contains(r#"<button type="submit" class="search-filter-submit">"#),
+        html.contains(r#"<button type="submit" class="btn btn--primary search-filter-submit">"#),
         "expected the submit button to carry the search-filter-submit class \
          so it can be targeted by the narrow-viewport CSS rules, got: {html}"
     );
@@ -4054,12 +4047,12 @@ async fn imp_req_003_06_mixed_language_result_set_shows_correct_badges_per_row(p
         .to_bytes();
     let html = String::from_utf8(body.to_vec()).unwrap();
 
-    // Split the results list into individual `<li class="search-result">`
+    // Split the results list into individual `<li class="record">`
     // rows so each badge can be checked against ITS OWN row's civic address,
     // rather than just confirming "[EN]" and "[FR]" both appear somewhere in
     // the page (which would also pass if both badges were wrongly attached
     // to the same row).
-    let rows: Vec<&str> = html.split(r#"<li class="search-result">"#).collect();
+    let rows: Vec<&str> = html.split(r#"<li class="record">"#).collect();
     assert_eq!(
         rows.len(),
         3, // rows[0] is everything before the first <li>, then 2 result rows
@@ -4095,9 +4088,9 @@ async fn imp_req_003_06_mixed_language_result_set_shows_correct_badges_per_row(p
 }
 
 /// IMP-REQ-003-07: the search results list wraps each row in
-/// `.search-results-list` / `.search-result` and the EN/FR toggle link (added
+/// `.record-list` / `.record` and the EN/FR toggle link (added
 /// in IMP-REQ-003-08) sits inside a `.lang-toggle` wrapper, so both the
-/// per-row `.result-lang-badge` (IMP-REQ-003-06) and the toggle link can be
+/// per-row `.status-tag` (IMP-REQ-003-06) and the toggle link can be
 /// targeted by the narrow-viewport (`max-width: 640px`) rules in
 /// `static/css/main.css` that stack the result row and drop the badge's
 /// auto-margin instead of overflowing. This is a static-HTML assertion only
@@ -4135,19 +4128,19 @@ async fn imp_req_003_07_search_results_have_responsive_wrapper_classes(pool: PgP
          got: {html}"
     );
     assert!(
-        html.contains(r#"<ul class="search-results-list">"#),
-        "expected the results list to carry the search-results-list \
+        html.contains(r#"<ul class="record-list" role="list">"#),
+        "expected the results list to carry the record-list \
          wrapper class, got: {html}"
     );
     assert!(
-        html.contains(r#"<li class="search-result">"#),
-        "expected each result row to carry the search-result class so the \
+        html.contains(r#"<li class="record">"#),
+        "expected each result row to carry the record class so the \
          narrow-viewport CSS can stack it instead of letting the badge \
          overflow, got: {html}"
     );
     assert!(
-        html.contains(r#"<span class="result-lang-badge">[EN]</span>"#),
-        "expected the per-row language badge to carry the result-lang-badge \
+        html.contains(r#"<span class="status-tag">[EN]</span>"#),
+        "expected the per-row language badge to carry the status-tag \
          class targeted by the narrow-viewport CSS, got: {html}"
     );
 }
@@ -4379,11 +4372,11 @@ fn assert_lang_badges_and_toggle_are_accessible(html: &str, expected_toggle_text
     // hidden from assistive tech), so a plain substring match on the
     // rendered HTML is sufficient proof they are real, readable text nodes.
     assert!(
-        html.contains(r#"<span class="result-lang-badge">[EN]</span>"#),
+        html.contains(r#"<span class="status-tag">[EN]</span>"#),
         "the EN badge must be plain text content, not color/icon-only, got: {html}"
     );
     assert!(
-        html.contains(r#"<span class="result-lang-badge">[FR]</span>"#),
+        html.contains(r#"<span class="status-tag">[FR]</span>"#),
         "the FR badge must be plain text content, not color/icon-only, got: {html}"
     );
 
@@ -4423,8 +4416,8 @@ fn assert_lang_badges_and_toggle_are_accessible(html: &str, expected_toggle_text
          assistive tech (no tabindex=-1 / aria-hidden), got anchor tag: {anchor_tag}"
     );
     assert!(
-        !html.contains(r#"<span class="result-lang-badge" aria-hidden"#)
-            && !html.contains(r#"<span class="result-lang-badge" tabindex="-1""#),
+        !html.contains(r#"<span class="status-tag" aria-hidden"#)
+            && !html.contains(r#"<span class="status-tag" tabindex="-1""#),
         "the language badges must not be hidden from assistive tech or \
          pulled out of tab order, got: {html}"
     );
@@ -4472,12 +4465,12 @@ async fn imp_req_004_06_pagination_controls_reflect_has_more_and_page(pool: PgPo
          to be rendered in a result row, got: {page_1_html}"
     );
     assert!(
-        page_1_html.contains(r#"class="search-pagination-next""#) && page_1_html.contains("page=2"),
+        page_1_html.contains(r#"rel="next""#) && page_1_html.contains("page=2"),
         "expected a Next link to page=2 on page 1 of a 2-page result set, \
          got: {page_1_html}"
     );
     assert!(
-        !page_1_html.contains(r#"class="search-pagination-prev""#),
+        !page_1_html.contains(r#"rel="prev""#),
         "page 1 must not show a Previous link, got: {page_1_html}"
     );
 
@@ -4504,11 +4497,11 @@ async fn imp_req_004_06_pagination_controls_reflect_has_more_and_page(pool: PgPo
          got: {page_2_html}"
     );
     assert!(
-        page_2_html.contains(r#"class="search-pagination-prev""#) && page_2_html.contains("page=1"),
+        page_2_html.contains(r#"rel="prev""#) && page_2_html.contains("page=1"),
         "expected a Previous link to page=1 on page 2, got: {page_2_html}"
     );
     assert!(
-        !page_2_html.contains(r#"class="search-pagination-next""#),
+        !page_2_html.contains(r#"rel="next""#),
         "page 2 (the last page) must not show a Next link, got: {page_2_html}"
     );
 }
@@ -4551,7 +4544,7 @@ async fn imp_req_004_07_next_link_carries_htmx_infinite_scroll_attributes_alongs
     let html = String::from_utf8(body.to_vec()).unwrap();
 
     let next_link_start = html
-        .find(r#"class="search-pagination-next""#)
+        .find(r#"rel="next""#)
         .expect("expected a Next link on page 1 of a 2-page result set");
     // The class attribute is one attribute among several on the same `<a>`
     // tag; grab the whole opening tag (from the preceding `<a` to the
@@ -4588,8 +4581,8 @@ async fn imp_req_004_07_next_link_carries_htmx_infinite_scroll_attributes_alongs
 }
 
 /// IMP-REQ-004-08: the `normalized_status` value rendered in each result row
-/// must carry a `status-indicator`/`status-indicator--<status>` class pair
-/// so the per-status CSS (main.css) can color-code it, and the class must
+/// must carry a `status-tag` with the tone of its status, so the design
+/// system can color-code it, and the class must
 /// reflect the row's *actual* `normalized_status` value (migration 008's
 /// vocabulary: proposed/approved/deferred/referred/rejected) rather than a
 /// hardcoded default.
@@ -4617,13 +4610,13 @@ async fn imp_req_004_08_status_indicator_carries_status_specific_class(pool: PgP
     let html = String::from_utf8(body.to_vec()).unwrap();
 
     assert!(
-        html.contains(r#"class="status-indicator status-indicator--approved""#),
+        html.contains(r#"class="status-tag status-tag--good""#),
         "expected the status span to carry a status-specific \
-         status-indicator--approved class reflecting the row's actual \
+         status-tag--good class reflecting the row's actual \
          normalized_status, got: {html}"
     );
     assert!(
-        html.contains(">approved<"),
+        html.contains(">Approved<"),
         "the status class alone is not enough — the actual status word \
          must still be rendered as visible text, got: {html}"
     );
@@ -4666,7 +4659,7 @@ async fn imp_req_004_11_pagination_and_status_preserve_accessible_semantics(pool
 
     // --- Status is real text, not just a color class ------------------------
     assert!(
-        page_1_html.contains(">approved<"),
+        page_1_html.contains(">Approved<"),
         "the status indicator must render the status as visible text \
          alongside its color class, got: {page_1_html}"
     );
@@ -4674,7 +4667,7 @@ async fn imp_req_004_11_pagination_and_status_preserve_accessible_semantics(pool
     // --- Next link is a genuine <a>, carries the exact same href/hx-get, and
     //     has non-empty, non-icon-only link text ----------------------------
     let next_link_start = page_1_html
-        .find(r#"class="search-pagination-next""#)
+        .find(r#"rel="next""#)
         .expect("expected a Next link on page 1 of a 2-page result set");
     let tag_start = page_1_html[..next_link_start].rfind("<a").unwrap();
     let tag_end = tag_start + page_1_html[tag_start..].find('>').unwrap() + 1;
@@ -4715,7 +4708,7 @@ async fn imp_req_004_11_pagination_and_status_preserve_accessible_semantics(pool
     let page_2_html = String::from_utf8(page_2_body.to_vec()).unwrap();
 
     let prev_link_start = page_2_html
-        .find(r#"class="search-pagination-prev""#)
+        .find(r#"rel="prev""#)
         .expect("expected a Previous link on page 2");
     let prev_tag_start = page_2_html[..prev_link_start].rfind("<a").unwrap();
     let prev_tag_end = prev_tag_start + page_2_html[prev_tag_start..].find('>').unwrap() + 1;

@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const labels = { confirm: section.dataset.confirmLabel, reject: section.dataset.rejectLabel };
 
   document.querySelectorAll('.candidate-actions').forEach((form) => {
-    const item = form.closest('.review-candidate');
+    const item = form.closest('.record');
     const candidateId = form.dataset.candidateId;
     const version = parseInt(form.dataset.version, 10);
     const input = form.querySelector('.candidate-project-id');
