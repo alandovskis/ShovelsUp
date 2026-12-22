@@ -3539,6 +3539,10 @@ pub async fn get_search_page(
             category_all_href => category_all_href,
             selected_category => selected_category,
             category_chips => category_chips,
+            // The switches sit outside the results region an htmx request
+            // swaps, so the fragment sends them again, except with a further
+            // page of the same results (infinite scroll).
+            refresh_choices => is_htmx_request && params.page.unwrap_or(1) <= 1,
             sort_filter_label => labels.sort_filter_label,
             sort_relevance_label => labels.sort_relevance_label,
             sort_date_label => labels.sort_date_label,

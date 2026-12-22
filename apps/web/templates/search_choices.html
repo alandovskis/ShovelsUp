@@ -1,0 +1,15 @@
+{# The category and sort switches. On an htmx request (refresh_choices) they come back with the results and replace the
+   ones on the page, so the choice in force and the links follow the search. The ids let htmx keep the focus. #}
+{% if category_chips %}
+<div class="choice-switch choice-switch--pills" id="category-choices"{% if refresh_choices | default(false) %} hx-swap-oob="true"{% endif %} role="group" aria-label="{{ category_filter_label | default('Filter by category', true) }}">
+    <a id="category-all" href="{{ category_all_href }}" class="choice-switch__choice"{% if not selected_category %} aria-current="true"{% endif %} hx-get="{{ category_all_href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ category_all_option | default("All categories", true) }}</a>
+    {% for chip in category_chips %}
+    <a id="category-{{ chip.code }}" href="{{ chip.href }}" class="choice-switch__choice"{% if chip.selected %} aria-current="true"{% endif %} hx-get="{{ chip.href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ chip.label }}</a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="choice-switch" id="sort-choices"{% if refresh_choices | default(false) %} hx-swap-oob="true"{% endif %} role="group" aria-label="{{ sort_filter_label | default('Sort results', true) }}">
+    <a id="sort-relevance" href="{{ sort_relevance_href }}" class="choice-switch__choice"{% if active_sort != 'date' %} aria-current="true"{% endif %} hx-get="{{ sort_relevance_href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ sort_relevance_label | default("Relevance", true) }}</a>
+    <a id="sort-date" href="{{ sort_date_href }}" class="choice-switch__choice"{% if active_sort == 'date' %} aria-current="true"{% endif %} hx-get="{{ sort_date_href }}" hx-target="#search-results" hx-indicator="#search-loading" hx-swap="innerHTML" hx-push-url="true">{{ sort_date_label | default("Meeting date", true) }}</a>
+</div>
