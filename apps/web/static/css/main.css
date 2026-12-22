@@ -436,28 +436,13 @@ shovels-header {
     display: block;
 }
 
-/* Review queue: layout only. Fields, buttons, notices, the empty state and the confirm question are the design system's. */
+/* Review queue: layout only. Tabs, fields, buttons, notices, the empty state and the confirm question are the design system's. */
 .review-queue [hidden] {
     display: none;
 }
 
-.review-queue-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.5rem;
+.review-queue .tab-list {
     margin: 1rem 0;
-    list-style: none;
-}
-
-.review-queue-tabs a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--touch);
-}
-
-.review-queue-tabs a[aria-selected="true"] {
-    color: var(--color-text);
-    font-weight: 700;
 }
 
 .review-candidates-list {
@@ -560,30 +545,6 @@ shovels-header {
     color: var(--color-text);
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
-}
-
-#copy-link-button {
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font-weight: 700;
-    font-size: 0.9rem;
-    cursor: pointer;
-}
-
-#copy-link-button:hover,
-#copy-link-button:focus-visible {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
-}
-
-#copy-link-feedback {
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
 }
 
 #cta-collapse-toggle {

@@ -41,13 +41,13 @@ test('clicking Copy link writes the canonical URL to the clipboard and shows fee
   expect(clipboardText).toContain(`/projects/${projectId}`);
   expect(clipboardText.startsWith('https://')).toBe(true);
 
-  // Non-color-only feedback (IMP-REQ-013-14): the button's own text swaps
-  // to the "Copied!" label AND a separate `role="status"` element becomes
-  // visible — either signal alone would be legible without relying on
-  // color, but both are asserted here since both are part of the contract.
-  await expect(copyButton).toHaveText('Copied!');
+  // Non-color-only feedback (IMP-REQ-013-14): the `role="status"` beside the
+  // button says so in words for a few seconds. As in the design system's copy
+  // button, the button's own words never change.
   const feedback = page.locator('#copy-link-feedback');
-  await expect(feedback).toBeVisible();
+  await expect(feedback).toHaveText('Copied!');
+  await expect(copyButton).toHaveText('Copy link');
+  await expect(feedback).toBeEmpty({ timeout: 6000 });
 });
 
 test('French locale renders French Copy link label and feedback', async ({
@@ -69,8 +69,20 @@ test('French locale renders French Copy link label and feedback', async ({
 
   await copyButton.click();
 
-  await expect(copyButton).toHaveText('Lien copié !');
   const feedback = page.locator('#copy-link-feedback');
-  await expect(feedback).toBeVisible();
   await expect(feedback).toHaveText('Lien copié !');
+  await expect(copyButton).toHaveText('Copier le lien');
+});
+
+test('a copy that fails says what to do instead', async ({ page }) => {
+  const projectId = process.env.SHOVELSUP_E2E_PROJECT_ID;
+  test.skip(!projectId, 'global-setup did not seed a project id');
+
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('refused'));
+    document.execCommand = () => false;
+  });
+  await page.goto(`/projects/${projectId}?lang=en`);
+  await page.locator('#copy-link-button').click();
+  await expect(page.locator('#copy-link-feedback')).toHaveText(/^Couldn’t copy\./);
 });
